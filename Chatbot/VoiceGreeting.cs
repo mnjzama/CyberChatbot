@@ -9,55 +9,37 @@ namespace Chatbot
 {
     public class VoiceGreeting
     {
-        // Path to the audio file for the greeting
         private readonly string audioFilePath;
+        private readonly Action<string> appendToChat;
 
-        // Constructor to initialize the audio file path
-        public VoiceGreeting(string path)
+        public VoiceGreeting(string path, Action<string> appendToChat)
         {
             audioFilePath = path;
+            this.appendToChat = appendToChat;
         }
 
-        // Method to play the greeting audio and display a message with typing effect
         public void PlayGreeting()
         {
-            Console.ForegroundColor = ConsoleColor.DarkGreen;
             string quote = "In the world of cybersecurity, the best defense is a good offense — stay ahead of the threat. - Mandlenkosi Njabulo Zama";
-            Console.WriteLine("------------------------------------------------------------------------------------------------------------------------");
-            foreach (char c in quote)
-            {
-                Console.Write(c);
-                Thread.Sleep(20);
-            }
-            Console.WriteLine();
-            Console.WriteLine("------------------------------------------------------------------------------------------------------------------------");
-            Console.ResetColor();
+            appendToChat(quote);
 
             try
             {
                 using (SoundPlayer player = new SoundPlayer(audioFilePath))
                 {
                     player.Load();
-                    player.PlaySync(); // Wait for audio to finish before continuing
+                    player.PlaySync();
                 }
 
-                // Typing effect for confirmation message
                 string greetingDone = "\t\t\tVoice greeting completed. Welcome to your Cyber Chatbot!";
-                foreach (char c in greetingDone)
-                {
-                    Console.Write(c);
-                    Thread.Sleep(15);
-                }
-                Console.WriteLine();
+                appendToChat(greetingDone);
             }
             catch (Exception ex)
             {
-                Console.ForegroundColor = ConsoleColor.Red;
-                Console.WriteLine($"Error playing greeting: {ex.Message}");
-                Console.ResetColor();
+                appendToChat($"Error playing greeting: {ex.Message}");
             }
 
-            Console.WriteLine(); // Spacing
+            appendToChat("\n");
         }
     }
 }

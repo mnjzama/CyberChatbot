@@ -16,24 +16,17 @@ namespace Chatbot
         private MemoryManager memoryManager;
         private Dictionary<string, List<string>> topicTips;
 
-        // Method to type out a line character by character with a delay
-        private void TypeLine(string line, int delay = 10)
-        {
-            foreach (char c in line)
-            {
-                Console.Write(c);
-                Thread.Sleep(delay);
-            }
-            Console.WriteLine();
-        }
+        private MainWindow mainWindow; // Reference to MainWindow for UI updates
+
 
         // Constructor to initialize the response system with predefined responses and tips
-        public ResponseSystem(SentimentDetection.SentimentAnalysisDelegate analyzer, MemoryManager memory)
+        public ResponseSystem(SentimentDetection.SentimentAnalysisDelegate analyzer, MemoryManager memory, MainWindow window)
         {
             inputValidation = new InputValidation();
             random = new Random();
             sentimentAnalyzer = analyzer;
             memoryManager = memory;
+            this.mainWindow = window;
 
             try
             {
@@ -153,9 +146,7 @@ namespace Chatbot
             }
             catch (Exception ex)
             {
-                Console.ForegroundColor = ConsoleColor.Red;
-                Console.WriteLine($"[Initialization Error] Could not load responses or tips: {ex.Message}");
-                Console.ResetColor();
+                mainWindow.AppendToChat($"Error initializing responses: {ex.Message}");
                 responses = new Dictionary<string, List<string>>();
                 topicTips = new Dictionary<string, List<string>>();
             }
@@ -169,16 +160,12 @@ namespace Chatbot
                 string userName = memoryManager.GetMemory("username") ?? "User";
                 string favoriteTopic = memoryManager.GetMemory("favoriteTopic") ?? "cybersecurity";
 
-                Console.ForegroundColor = ConsoleColor.Cyan;
-                Console.WriteLine("\n---------------------------------------------------");
-                TypeLine("    Cybersecurity Assistant - Response System", 20);
-                Console.WriteLine("---------------------------------------------------");
-                Console.ResetColor();
+                //mainWindow.AppendToChat("----------------- Cybersecurity Assistant - Response System -----------------");
 
                 string validationResult = inputValidation.ValidateInput(userInput);
                 if (validationResult != "I didn’t quite understand that. Could you rephrase your question?")
                 {
-                    Console.WriteLine(validationResult);
+                    mainWindow.AppendToChat(validationResult);
                     return;
                 }
 
@@ -190,18 +177,16 @@ namespace Chatbot
                 if (lowerInput.Contains("favorite topic") &&
                     (lowerInput.Contains("what") || lowerInput.Contains("remember") || lowerInput.Contains("do you")))
                 {
-                    Console.ForegroundColor = ConsoleColor.Magenta;
-                    TypeLine($"\nOf course I remember, {userName}! You said your favorite topic is {favoriteTopic}.", 15);
-                    Console.ResetColor();
+                    mainWindow.AppendToChat($"\nOf course I remember, {userName}! You said your favorite topic is {favoriteTopic}.");
 
                     if (topicTips.ContainsKey(favoriteTopic))
                     {
                         string randomTip = topicTips[favoriteTopic][random.Next(topicTips[favoriteTopic].Count)];
-                        TypeLine($"\nHere's something interesting about {favoriteTopic}:\n{randomTip}", 20);
+                        mainWindow.AppendToChat($"\nHere's something interesting about {favoriteTopic}:\n{randomTip}");
                     }
                     else
                     {
-                        TypeLine($"\nI don’t have specific tips on {favoriteTopic} yet, but I’ll try to learn more!", 30);
+                        mainWindow.AppendToChat($"\nI don’t have specific tips on {favoriteTopic} yet, but I’ll try to learn more!");
                     }
 
                     return; // Exit after handling this custom response
@@ -213,9 +198,7 @@ namespace Chatbot
                     if (lowerInput.Contains(topic.ToLower()))
                     {
                         memoryManager.SetMemory("favoriteTopic", topic);
-                        Console.ForegroundColor = ConsoleColor.Green;
-                        TypeLine($"\nThanks for mentioning {topic}, {userName}! Here's what I have about {topic}:", 20);
-                        Console.ResetColor();
+                        mainWindow.AppendToChat($"\nThanks for mentioning {topic}, {userName}! Here's what I have about {topic}:");
                         break;
                     }
                 }
@@ -235,36 +218,32 @@ namespace Chatbot
                         finalResponse += $"\n\nHere's some quick insight:\n- {randomTip}";
                     }
 
-                    Console.WriteLine($"\n{finalResponse}");
+                    mainWindow.AppendToChat($"\n{finalResponse}");
                 }
                 else if (!responses.ContainsKey(keyword) && lowerInput.Contains(favoriteTopic.ToLower()))
                 {
                     // General message if favorite topic is mentioned but no keyword match
-                    Console.ForegroundColor = ConsoleColor.Yellow;
-                    TypeLine($"\nYou mentioned your favorite topic: {favoriteTopic}. Here's a helpful tip:", 15);
-                    Console.ResetColor();
+                    mainWindow.AppendToChat($"\nYou mentioned your favorite topic: {favoriteTopic}. Here's a helpful tip:");
 
                     if (topicTips.ContainsKey(favoriteTopic))
                     {
                         string randomTip = topicTips[favoriteTopic][random.Next(topicTips[favoriteTopic].Count)];
-                        TypeLine($"\n{randomTip}", 20);
+                        mainWindow.AppendToChat($"\n{randomTip}");
                     }
                     else
                     {
-                        TypeLine($"\nI’m glad you're interested in {favoriteTopic}, but I don’t have tips on that yet.", 50);
+                        mainWindow.AppendToChat($"\nI’m glad you're interested in {favoriteTopic}, but I don’t have tips on that yet.");
                     }
                 }
                 else
                 {
-                    TypeLine("\nI didn’t quite understand that. Could you rephrase your question?", 25);
+                    mainWindow.AppendToChat("\nI didn’t quite understand that. Could you rephrase your question?");
                     ShowHint();
                 }
             }
             catch (Exception ex)
             {
-                Console.ForegroundColor = ConsoleColor.Red;
-                Console.WriteLine($"Error processing the response: {ex.Message}");
-                Console.ResetColor();
+                mainWindow.AppendToChat($"Error processing the response: {ex.Message}");
             }
         }
 
@@ -284,8 +263,7 @@ namespace Chatbot
         // Method to show hints for user input
         private void ShowHint()
         {
-            Console.ForegroundColor = ConsoleColor.Blue;
-            Console.WriteLine("\nHere are some topics you can ask about:\n" +
+            mainWindow.AppendToChat("\nHere are some topics you can ask about:\n" +
                                "- 'hello'         : Greetings.\n" +
                                "- 'how are you'   : Ask about my status.\n" +
                                "- 'purpose'       : Ask about my purpose.\n" +
@@ -296,7 +274,6 @@ namespace Chatbot
                                "- 'cybersecurity' : Ask about cybersecurity in general.\n" +
                                "- 'scam'          : Ask about scams and how to avoid them.\n" +
                                "- 'privacy'       : Ask about protecting your privacy online.");
-            Console.ResetColor();
         }
 
         // Method to adjust the tone of the response based on sentiment

@@ -9,9 +9,11 @@ namespace Chatbot
     public class MemoryManager
     {
         private readonly Dictionary<string, string> userMemory;
+        private readonly Action<string> appendToChat;
 
-        public MemoryManager()
+        public MemoryManager(Action<string> appendToChat)
         {
+            this.appendToChat = appendToChat ?? throw new ArgumentNullException(nameof(appendToChat));
             userMemory = new Dictionary<string, string>();
         }
 
@@ -74,17 +76,10 @@ namespace Chatbot
             }
         }
 
-        // Displays errors in red with simulated typing effect
+        // Displays errors in red in the chat window
         private void DisplayError(string message)
         {
-            Console.ForegroundColor = ConsoleColor.Red;
-            foreach (char c in message)
-            {
-                Console.Write(c);
-                Thread.Sleep(10); // Typing effect
-            }
-            Console.WriteLine();
-            Console.ResetColor();
+            appendToChat?.Invoke($"[Error] {message}");
         }
     }
 }

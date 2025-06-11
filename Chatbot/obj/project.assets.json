@@ -14,11 +14,11 @@
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "C:\\Users\\lab_services_student\\source\\repos\\Chatbot\\Chatbot.csproj",
+      "projectUniqueName": "C:\\Users\\lab_services_student\\source\\repos\\VCWVL\\prog6221-poe-ST10450036\\Chatbot\\Chatbot.csproj",
       "projectName": "Chatbot",
-      "projectPath": "C:\\Users\\lab_services_student\\source\\repos\\Chatbot\\Chatbot.csproj",
+      "projectPath": "C:\\Users\\lab_services_student\\source\\repos\\VCWVL\\prog6221-poe-ST10450036\\Chatbot\\Chatbot.csproj",
       "packagesPath": "C:\\Users\\lab_services_student\\.nuget\\packages\\",
-      "outputPath": "C:\\Users\\lab_services_student\\source\\repos\\Chatbot\\obj\\",
+      "outputPath": "C:\\Users\\lab_services_student\\source\\repos\\VCWVL\\prog6221-poe-ST10450036\\Chatbot\\obj\\",
       "projectStyle": "PackageReference",
       "fallbackFolders": [
         "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"

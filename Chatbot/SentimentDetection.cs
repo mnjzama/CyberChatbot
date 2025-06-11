@@ -25,64 +25,27 @@ namespace Chatbot
         }
 
         // Detect sentiment from user input based on keyword matches
-        public string DetectSentiment(string userInput)
+        public string AnalyzeSentiment(string input)
         {
-            try
+            input = input.ToLower();
+            foreach (var kvp in sentimentKeywords)
             {
-                if (string.IsNullOrWhiteSpace(userInput))
+                foreach (var keyword in kvp.Value)
                 {
-                    throw new ArgumentException("Input for sentiment detection cannot be null or empty.");
-                }
-
-                string loweredInput = userInput.ToLower();
-
-                // Check for matching sentiment keywords
-                foreach (var sentiment in sentimentKeywords)
-                {
-                    foreach (var keyword in sentiment.Value)
+                    if (input.Contains(keyword))
                     {
-                        if (loweredInput.Contains(keyword))
-                        {
-                            return sentiment.Key;
-                        }
+                        return kvp.Key;
                     }
                 }
-
-                // No match found: default to neutral
-                return "neutral";
             }
-            catch (ArgumentException ex)
-            {
-                Console.ForegroundColor = ConsoleColor.Red;
-                TypeLine($"[Sentiment Error] {ex.Message}");
-                Console.ResetColor();
-                return "neutral";
-            }
-            catch (Exception ex)
-            {
-                Console.ForegroundColor = ConsoleColor.Red;
-                TypeLine($"[Unexpected Error] {ex.Message}");
-                Console.ResetColor();
-                return "neutral";
-            }
+            return "neutral";
         }
 
         // Returns the sentiment detection method as a delegate
         public SentimentAnalysisDelegate GetAnalyzer()
         {
-            return new SentimentAnalysisDelegate(DetectSentiment);
-        }
-
-        // Helper method to simulate typing effect
-        private void TypeLine(string message, int delay = 10)
-        {
-            foreach (char c in message)
-            {
-                Console.Write(c);
-                Thread.Sleep(delay);
-            }
-            Console.WriteLine();
+            return new SentimentAnalysisDelegate(AnalyzeSentiment);
         }
     }
-
 }
+

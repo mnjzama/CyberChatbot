@@ -48,12 +48,9 @@ namespace Chatbot
             }
             catch (ArgumentException ex)
             {
-                // Handle argument-related errors explicitly
-                Console.ForegroundColor = ConsoleColor.Red;
-                Console.WriteLine($"Error validating input: {ex.Message}");
-                Console.ResetColor();
                 return "An error occurred while validating the input."; // Default error message
             }
         }
     }
 }
+

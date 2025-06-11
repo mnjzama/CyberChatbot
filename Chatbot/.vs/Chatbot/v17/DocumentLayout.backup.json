@@ -1,18 +1,26 @@
 {
   "Version": 1,
-  "WorkspaceRootPath": "C:\\Users\\lab_services_student\\source\\repos\\Chatbot\\",
+  "WorkspaceRootPath": "C:\\Users\\lab_services_student\\source\\repos\\VCWVL\\prog6221-poe-ST10450036\\Chatbot\\",
   "Documents": [
     {
-      "AbsoluteMoniker": "D:0:0:{F8D74F04-FC18-439A-B82A-7877A6759A88}|Chatbot.csproj|c:\\users\\lab_services_student\\source\\repos\\chatbot\\mainwindow.xaml.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{F8D74F04-FC18-439A-B82A-7877A6759A88}|Chatbot.csproj|solutionrelative:mainwindow.xaml.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+      "AbsoluteMoniker": "D:0:0:{F8D74F04-FC18-439A-B82A-7877A6759A88}|Chatbot.csproj|c:\\users\\lab_services_student\\source\\repos\\vcwvl\\prog6221-poe-st10450036\\chatbot\\asciidisplay.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{F8D74F04-FC18-439A-B82A-7877A6759A88}|Chatbot.csproj|solutionrelative:asciidisplay.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{F8D74F04-FC18-439A-B82A-7877A6759A88}|Chatbot.csproj|c:\\users\\lab_services_student\\source\\repos\\chatbot\\mainwindow.xaml||{F11ACC28-31D1-4C80-A34B-F4E09D3D753C}",
+      "AbsoluteMoniker": "D:0:0:{F8D74F04-FC18-439A-B82A-7877A6759A88}|Chatbot.csproj|c:\\users\\lab_services_student\\source\\repos\\vcwvl\\prog6221-poe-st10450036\\chatbot\\mainwindow.xaml||{F11ACC28-31D1-4C80-A34B-F4E09D3D753C}",
       "RelativeMoniker": "D:0:0:{F8D74F04-FC18-439A-B82A-7877A6759A88}|Chatbot.csproj|solutionrelative:mainwindow.xaml||{F11ACC28-31D1-4C80-A34B-F4E09D3D753C}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{F8D74F04-FC18-439A-B82A-7877A6759A88}|Chatbot.csproj|c:\\users\\lab_services_student\\source\\repos\\chatbot\\asciidisplay.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{F8D74F04-FC18-439A-B82A-7877A6759A88}|Chatbot.csproj|solutionrelative:asciidisplay.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+      "AbsoluteMoniker": "D:0:0:{F8D74F04-FC18-439A-B82A-7877A6759A88}|Chatbot.csproj|c:\\users\\lab_services_student\\source\\repos\\vcwvl\\prog6221-poe-st10450036\\chatbot\\mainwindow.xaml.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{F8D74F04-FC18-439A-B82A-7877A6759A88}|Chatbot.csproj|solutionrelative:mainwindow.xaml.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{F8D74F04-FC18-439A-B82A-7877A6759A88}|Chatbot.csproj|c:\\users\\lab_services_student\\source\\repos\\vcwvl\\prog6221-poe-st10450036\\chatbot\\voicegreeting.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{F8D74F04-FC18-439A-B82A-7877A6759A88}|Chatbot.csproj|solutionrelative:voicegreeting.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{F8D74F04-FC18-439A-B82A-7877A6759A88}|Chatbot.csproj|c:\\users\\lab_services_student\\source\\repos\\vcwvl\\prog6221-poe-st10450036\\chatbot\\art\\asciiart.txt||{8B382828-6202-11D1-8870-0000F87579D2}",
+      "RelativeMoniker": "D:0:0:{F8D74F04-FC18-439A-B82A-7877A6759A88}|Chatbot.csproj|solutionrelative:art\\asciiart.txt||{8B382828-6202-11D1-8870-0000F87579D2}"
     }
   ],
   "DocumentGroupContainers": [
@@ -30,13 +38,39 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 2,
+              "DocumentIndex": 4,
+              "Title": "asciiart.txt",
+              "DocumentMoniker": "C:\\Users\\lab_services_student\\source\\repos\\VCWVL\\prog6221-poe-ST10450036\\Chatbot\\art\\asciiart.txt",
+              "RelativeDocumentMoniker": "art\\asciiart.txt",
+              "ToolTip": "C:\\Users\\lab_services_student\\source\\repos\\VCWVL\\prog6221-poe-ST10450036\\Chatbot\\art\\asciiart.txt",
+              "RelativeToolTip": "art\\asciiart.txt",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003109|",
+              "WhenOpened": "2025-06-05T10:35:22.539Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 3,
+              "Title": "VoiceGreeting.cs",
+              "DocumentMoniker": "C:\\Users\\lab_services_student\\source\\repos\\VCWVL\\prog6221-poe-ST10450036\\Chatbot\\VoiceGreeting.cs",
+              "RelativeDocumentMoniker": "VoiceGreeting.cs",
+              "ToolTip": "C:\\Users\\lab_services_student\\source\\repos\\VCWVL\\prog6221-poe-ST10450036\\Chatbot\\VoiceGreeting.cs",
+              "RelativeToolTip": "VoiceGreeting.cs",
+              "ViewState": "AgIAABUAAAAAAAAAAAA1wD0AAAAFAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-06-05T10:24:44.516Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
               "Title": "AsciiDisplay.cs",
-              "DocumentMoniker": "C:\\Users\\lab_services_student\\source\\repos\\Chatbot\\AsciiDisplay.cs",
+              "DocumentMoniker": "C:\\Users\\lab_services_student\\source\\repos\\VCWVL\\prog6221-poe-ST10450036\\Chatbot\\AsciiDisplay.cs",
               "RelativeDocumentMoniker": "AsciiDisplay.cs",
-              "ToolTip": "C:\\Users\\lab_services_student\\source\\repos\\Chatbot\\AsciiDisplay.cs",
+              "ToolTip": "C:\\Users\\lab_services_student\\source\\repos\\VCWVL\\prog6221-poe-ST10450036\\Chatbot\\AsciiDisplay.cs",
               "RelativeToolTip": "AsciiDisplay.cs",
-              "ViewState": "AgIAACIAAAAAAAAAAAAgwDwAAAAjAAAAAAAAAA==",
+              "ViewState": "AgIAABwAAAAAAAAAAAAgwEQAAAAFAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
               "WhenOpened": "2025-06-05T08:15:43.858Z",
               "EditorCaption": ""
@@ -45,9 +79,9 @@
               "$type": "Document",
               "DocumentIndex": 1,
               "Title": "MainWindow.xaml",
-              "DocumentMoniker": "C:\\Users\\lab_services_student\\source\\repos\\Chatbot\\MainWindow.xaml",
+              "DocumentMoniker": "C:\\Users\\lab_services_student\\source\\repos\\VCWVL\\prog6221-poe-ST10450036\\Chatbot\\MainWindow.xaml",
               "RelativeDocumentMoniker": "MainWindow.xaml",
-              "ToolTip": "C:\\Users\\lab_services_student\\source\\repos\\Chatbot\\MainWindow.xaml",
+              "ToolTip": "C:\\Users\\lab_services_student\\source\\repos\\VCWVL\\prog6221-poe-ST10450036\\Chatbot\\MainWindow.xaml",
               "RelativeToolTip": "MainWindow.xaml",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003549|",
               "WhenOpened": "2025-06-05T08:11:30.873Z",
@@ -55,13 +89,13 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 0,
+              "DocumentIndex": 2,
               "Title": "MainWindow.xaml.cs",
-              "DocumentMoniker": "C:\\Users\\lab_services_student\\source\\repos\\Chatbot\\MainWindow.xaml.cs",
+              "DocumentMoniker": "C:\\Users\\lab_services_student\\source\\repos\\VCWVL\\prog6221-poe-ST10450036\\Chatbot\\MainWindow.xaml.cs",
               "RelativeDocumentMoniker": "MainWindow.xaml.cs",
-              "ToolTip": "C:\\Users\\lab_services_student\\source\\repos\\Chatbot\\MainWindow.xaml.cs",
+              "ToolTip": "C:\\Users\\lab_services_student\\source\\repos\\VCWVL\\prog6221-poe-ST10450036\\Chatbot\\MainWindow.xaml.cs",
               "RelativeToolTip": "MainWindow.xaml.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAIwBcAAABKAAAAAAAAAA==",
+              "ViewState": "AgIAAAUAAAAAAAAAAAAQwBcAAAABAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
               "WhenOpened": "2025-06-05T08:11:25.366Z",
               "EditorCaption": ""
