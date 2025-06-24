@@ -1,0 +1,31 @@
+# Ignore Visual Studio specific files
+.vs/
+.vscode/
+.idea/
+
+# Ignore build output directories
+/bin/
+/obj/
+
+# Ignore user-specific files (e.g., Visual Studio settings)
+*.user
+*.userosscache
+*.suo
+*.userprefs
+
+# Ignore temporary files
+*.log
+*.swp
+*.bak
+
+# Ignore NuGet packages
+/packages/
+
+# Ignore JetBrains Rider IDE files
+.idea/
+
+# Ignore Windows thumbnail cache files
+Thumbs.db
+
+# Ignore MacOS system files
+.DS_Store
