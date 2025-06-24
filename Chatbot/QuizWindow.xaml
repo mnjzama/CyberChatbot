@@ -1,0 +1,75 @@
+﻿<Window x:Class="Chatbot.QuizWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Cybersecurity Quiz" Height="450" Width="700" ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner" Background="#F5F5F5">
+
+    <Window.Resources>
+        <!-- Slide In Animation for QuizChat -->
+        <Storyboard x:Key="SlideInAnimation">
+            <DoubleAnimation
+                Storyboard.TargetName="QuizChat"
+                Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.X)"
+                From="-700" To="0" Duration="0:0:1.5"/>
+        </Storyboard>
+
+        <!-- Fade In Animation for Heading -->
+        <Storyboard x:Key="FadeInHeadingAnimation">
+            <DoubleAnimation
+                Storyboard.TargetName="QuizHeading"
+                Storyboard.TargetProperty="Opacity"
+                From="0" To="1" Duration="0:0:1.5"/>
+        </Storyboard>
+
+        <!-- Fade In Animation for Button -->
+        <Storyboard x:Key="FadeInButtonAnimation">
+            <DoubleAnimation
+                Storyboard.TargetName="SubmitButton"
+                Storyboard.TargetProperty="Opacity"
+                From="0" To="1" Duration="0:0:1"/>
+        </Storyboard>
+    </Window.Resources>
+
+    <!-- Window Border -->
+    <Border BorderBrush="#3498DB" BorderThickness="5" CornerRadius="10" Padding="10">
+        <Grid Margin="10">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <!-- Quiz Heading with Fade-In Effect -->
+            <TextBlock x:Name="QuizHeading" 
+                       Text="Cybersecurity Quiz" 
+                       FontSize="24" 
+                       FontWeight="Bold" 
+                       Foreground="#2C3E50" 
+                       HorizontalAlignment="Center" 
+                       VerticalAlignment="Center" 
+                       Margin="0,10,0,0" />
+
+            <!-- ScrollViewer with styled TextBlock for QuizChat -->
+            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                <TextBlock x:Name="QuizChat" 
+                           TextWrapping="Wrap" 
+                           FontSize="14"
+                           FontFamily="Consolas"
+                           Foreground="#2C3E50" 
+                           Margin="0,0,0,10">
+                    <!-- Content will be dynamically added here -->
+                </TextBlock>
+            </ScrollViewer>
+
+            <!-- Answer Input Area with styled TextBox and Button -->
+            <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,10,0,0">
+                <TextBox x:Name="AnswerInput" Width="500" Height="50" Margin="0,0,10,0"
+                         FontSize="12" Background="#FFFFFF" BorderBrush="#BDC3C7" BorderThickness="1"
+                         Foreground="#2C3E50" Padding="5"/>
+                <Button x:Name="SubmitButton" Content="Submit" Width="80" Height="35" 
+                        FontWeight="Bold" Foreground="White" Background="#3498DB" 
+                        BorderBrush="#2980B9" BorderThickness="1" Click="Submit_Click"/>
+            </StackPanel>
+        </Grid>
+    </Border>
+</Window>
