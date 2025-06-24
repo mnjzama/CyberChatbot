@@ -9,6 +9,7 @@ using System.Windows.Data;
 using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Media.Animation;
 using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
 
@@ -19,9 +20,49 @@ namespace Chatbot
     /// </summary>
     public partial class TaskWindow : Window
     {
-        public TaskWindow()
+        private TaskAssistant taskAssistant;
+
+        public TaskWindow(TaskAssistant assistant)
         {
             InitializeComponent();
+            taskAssistant = assistant;
+
+            // Redirect output to TaskDisplay
+            taskAssistant.SetOutputCallback(AppendToTaskDisplay);
+
+            // Start the assistant
+            taskAssistant.Start();
+
+            // Play the Fade-In animation when the window is loaded
+            var fadeInAnimation = (Storyboard)FindResource("FadeInAnimation");
+            fadeInAnimation.Begin();
+        }
+
+        private void OnWindowClose(object sender, RoutedEventArgs e)
+        {
+            var fadeOutAnimation = (Storyboard)FindResource("FadeOutAnimation");
+            fadeOutAnimation.Begin();
+        }
+
+        private void Submit_Click(object sender, RoutedEventArgs e)
+        {
+            string input = TaskInput.Text.Trim();
+            if (!string.IsNullOrEmpty(input))
+            {
+                AppendToTaskDisplay($"\nYou: {input}");
+                taskAssistant.HandleInput(input);
+                TaskInput.Clear();
+            }
+        }
+
+        private void AppendToTaskDisplay(string message)
+        {
+            TaskDisplay.Text += $"{message}\n";
+        }
+
+        internal void AppendToChat(object message)
+        {
+            throw new NotImplementedException();
         }
     }
 }

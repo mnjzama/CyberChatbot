@@ -3,6 +3,14 @@
   "WorkspaceRootPath": "C:\\Users\\lab_services_student\\source\\repos\\VCWVL\\prog6221-poe-ST10450036\\Chatbot\\",
   "Documents": [
     {
+      "AbsoluteMoniker": "D:0:0:{F8D74F04-FC18-439A-B82A-7877A6759A88}|Chatbot.csproj|c:\\users\\lab_services_student\\source\\repos\\vcwvl\\prog6221-poe-st10450036\\chatbot\\taskassistant.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{F8D74F04-FC18-439A-B82A-7877A6759A88}|Chatbot.csproj|solutionrelative:taskassistant.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{F8D74F04-FC18-439A-B82A-7877A6759A88}|Chatbot.csproj|c:\\users\\lab_services_student\\source\\repos\\vcwvl\\prog6221-poe-st10450036\\chatbot\\taskmanager.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{F8D74F04-FC18-439A-B82A-7877A6759A88}|Chatbot.csproj|solutionrelative:taskmanager.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
       "AbsoluteMoniker": "D:0:0:{F8D74F04-FC18-439A-B82A-7877A6759A88}|Chatbot.csproj|c:\\users\\lab_services_student\\source\\repos\\vcwvl\\prog6221-poe-st10450036\\chatbot\\taskwindow.xaml||{F11ACC28-31D1-4C80-A34B-F4E09D3D753C}",
       "RelativeMoniker": "D:0:0:{F8D74F04-FC18-439A-B82A-7877A6759A88}|Chatbot.csproj|solutionrelative:taskwindow.xaml||{F11ACC28-31D1-4C80-A34B-F4E09D3D753C}"
     },
@@ -42,7 +50,7 @@
       "DocumentGroups": [
         {
           "DockedWidth": 200,
-          "SelectedChildIndex": 1,
+          "SelectedChildIndex": 2,
           "Children": [
             {
               "$type": "Bookmark",
@@ -50,7 +58,33 @@
             },
             {
               "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "TaskManager.cs",
+              "DocumentMoniker": "C:\\Users\\lab_services_student\\source\\repos\\VCWVL\\prog6221-poe-ST10450036\\Chatbot\\TaskManager.cs",
+              "RelativeDocumentMoniker": "TaskManager.cs",
+              "ToolTip": "C:\\Users\\lab_services_student\\source\\repos\\VCWVL\\prog6221-poe-ST10450036\\Chatbot\\TaskManager.cs",
+              "RelativeToolTip": "TaskManager.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-06-24T08:35:33.281Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
               "DocumentIndex": 0,
+              "Title": "TaskAssistant.cs",
+              "DocumentMoniker": "C:\\Users\\lab_services_student\\source\\repos\\VCWVL\\prog6221-poe-ST10450036\\Chatbot\\TaskAssistant.cs",
+              "RelativeDocumentMoniker": "TaskAssistant.cs",
+              "ToolTip": "C:\\Users\\lab_services_student\\source\\repos\\VCWVL\\prog6221-poe-ST10450036\\Chatbot\\TaskAssistant.cs",
+              "RelativeToolTip": "TaskAssistant.cs",
+              "ViewState": "AgIAACcAAAAAAAAAAAAawD8AAAAPAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-06-24T08:32:31.869Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
               "Title": "TaskWindow.xaml",
               "DocumentMoniker": "C:\\Users\\lab_services_student\\source\\repos\\VCWVL\\prog6221-poe-ST10450036\\Chatbot\\TaskWindow.xaml",
               "RelativeDocumentMoniker": "TaskWindow.xaml",
@@ -62,7 +96,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 2,
+              "DocumentIndex": 4,
               "Title": "MainWindow.xaml.cs",
               "DocumentMoniker": "C:\\Users\\lab_services_student\\source\\repos\\VCWVL\\prog6221-poe-ST10450036\\Chatbot\\MainWindow.xaml.cs",
               "RelativeDocumentMoniker": "MainWindow.xaml.cs",
@@ -74,7 +108,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 1,
+              "DocumentIndex": 3,
               "Title": "MemoryManager.cs",
               "DocumentMoniker": "C:\\Users\\lab_services_student\\source\\repos\\VCWVL\\prog6221-poe-ST10450036\\Chatbot\\MemoryManager.cs",
               "RelativeDocumentMoniker": "MemoryManager.cs",
@@ -87,7 +121,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 3,
+              "DocumentIndex": 5,
               "Title": "SentimentDetection.cs",
               "DocumentMoniker": "C:\\Users\\lab_services_student\\source\\repos\\VCWVL\\prog6221-poe-ST10450036\\Chatbot\\SentimentDetection.cs",
               "RelativeDocumentMoniker": "SentimentDetection.cs",
@@ -99,7 +133,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 4,
+              "DocumentIndex": 6,
               "Title": "ResponseSystem.cs",
               "DocumentMoniker": "C:\\Users\\lab_services_student\\source\\repos\\VCWVL\\prog6221-poe-ST10450036\\Chatbot\\ResponseSystem.cs",
               "RelativeDocumentMoniker": "ResponseSystem.cs",
@@ -111,7 +145,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 6,
+              "DocumentIndex": 8,
               "Title": "InputValidation.cs",
               "DocumentMoniker": "C:\\Users\\lab_services_student\\source\\repos\\VCWVL\\prog6221-poe-ST10450036\\Chatbot\\InputValidation.cs",
               "RelativeDocumentMoniker": "InputValidation.cs",
@@ -123,7 +157,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 7,
+              "DocumentIndex": 9,
               "Title": "AsciiDisplay.cs",
               "DocumentMoniker": "C:\\Users\\lab_services_student\\source\\repos\\VCWVL\\prog6221-poe-ST10450036\\Chatbot\\AsciiDisplay.cs",
               "RelativeDocumentMoniker": "AsciiDisplay.cs",
@@ -135,7 +169,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 5,
+              "DocumentIndex": 7,
               "Title": "MainWindow.xaml",
               "DocumentMoniker": "C:\\Users\\lab_services_student\\source\\repos\\VCWVL\\prog6221-poe-ST10450036\\Chatbot\\MainWindow.xaml",
               "RelativeDocumentMoniker": "MainWindow.xaml",

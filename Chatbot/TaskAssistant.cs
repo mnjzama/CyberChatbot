@@ -11,7 +11,7 @@ namespace Chatbot
     {
         private TaskManager taskManager;
         private MainWindow mainWindow; // reference to your main UI window
-        //private ActivityLog activityLog; // Log for actions
+        private ActivityLog activityLog; // Log for actions
         public bool ExitRequested { get; private set; } = false;
 
         private Action<string> outputCallback;
@@ -26,13 +26,11 @@ namespace Chatbot
         private bool updatingTask = false;
         private int taskIdToUpdate = -1;
 
-
-
         public TaskAssistant(TaskManager taskManager, MainWindow mainWindow)
         {
             this.taskManager = taskManager;
             this.mainWindow = mainWindow;
-            //this.activityLog = new ActivityLog();
+            this.activityLog = new ActivityLog();
         }
 
         public void Start()
@@ -57,11 +55,11 @@ namespace Chatbot
         public void HandleInput(string userInput)
         {
             // Handle the command to show the activity log
-            /*if (userInput.ToLower().Contains("show activity log") || userInput.ToLower().Contains("what have you done for me"))
+            if (userInput.ToLower().Contains("show activity log") || userInput.ToLower().Contains("what have you done for me"))
             {
                 DisplayActivityLog();
                 return;
-            }*/
+            }
 
             // Handle other inputs (tasks, delete, update, etc.)
             if (expectingTitle || expectingDescription || expectingReminder)
@@ -96,9 +94,9 @@ namespace Chatbot
                         Output("Enter the ID of the task you want to update:");
                         expectingUpdateId = true;
                         return;
-                    /*case 6:
+                    case 6:
                         DisplayActivityLog();
-                        return;*/
+                        return;
                     case 7:
                         Output("Exiting Task Assistant. Returning to main chatbot.");
                         return;
@@ -272,7 +270,7 @@ namespace Chatbot
             taskManager.AddTask(tempTitle, tempDescription, reminderDate);
 
             // Log task addition
-            //activityLog.AddLog($"Task added: {tempTitle}");
+            activityLog.AddLog($"Task added: {tempTitle}");
 
             Output("Task added successfully!");
         }
@@ -284,7 +282,7 @@ namespace Chatbot
             if (success)
             {
                 // Log task update action
-                //activityLog.AddLog($"Task updated: ID {taskIdToUpdate} - {tempTitle}");
+                activityLog.AddLog($"Task updated: ID {taskIdToUpdate} - {tempTitle}");
 
                 Output("Task updated successfully!");
                 updatingTask = false;
@@ -297,12 +295,10 @@ namespace Chatbot
             }
         }
 
-
-
         // Display the Activity Log
-        /*private void DisplayActivityLog()
+        private void DisplayActivityLog()
         {
-            //var logEntries = activityLog.GetLogEntries();
+            var logEntries = activityLog.GetLogEntries();
 
             Output("----- Activity Log -----");
             foreach (var entry in logEntries)
@@ -311,7 +307,7 @@ namespace Chatbot
             }
             Output("----- End of Log -----");
             ShowMainMenu();
-        }*/
+        }
 
         private bool IsValidReminderDate(DateTime? reminderDate)
         {
