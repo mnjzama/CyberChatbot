@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using System.Windows;
 
 namespace Chatbot
 {
@@ -15,21 +16,33 @@ namespace Chatbot
         private SentimentDetection.SentimentAnalysisDelegate sentimentAnalyzer; // delegate
         private MemoryManager memoryManager;
         private Dictionary<string, List<string>> topicTips;
+        private TaskManager taskManager;
 
         private MainWindow mainWindow; // Reference to MainWindow for UI updates
 
+        private readonly TaskAssistant taskAssistant;
+        private bool taskAssistantMode = false;
+
+        private List<string> taskKeywords = new() { "remind", "reminder", "task", "set up", "add task" };
+        private List<string> quizKeywords = new() { "quiz", "game", "test my knowledge" };
+
+        public TaskWindow TaskWindow { get; set; }
+
 
         // Constructor to initialize the response system with predefined responses and tips
-        public ResponseSystem(SentimentDetection.SentimentAnalysisDelegate analyzer, MemoryManager memory, MainWindow window)
+        public ResponseSystem(SentimentDetection.SentimentAnalysisDelegate analyzer, MemoryManager memory, MainWindow window, TaskManager taskManager, TaskAssistant assistant)
         {
             inputValidation = new InputValidation();
             random = new Random();
             sentimentAnalyzer = analyzer;
             memoryManager = memory;
             this.mainWindow = window;
+            this.taskManager = taskManager;
+            this.taskAssistant = assistant;
 
             try
             {
+
                 responses = new Dictionary<string, List<string>>()
                 {
                     { "how are you", new List<string> {
@@ -157,11 +170,54 @@ namespace Chatbot
         {
             try
             {
-                string userName = memoryManager.GetMemory("username") ?? "User";
-                string favoriteTopic = memoryManager.GetMemory("favoriteTopic") ?? "cybersecurity";
+                string lowerInput = userInput.ToLower();
+                string sentiment = sentimentAnalyzer(userInput);
+                string keyword = FindKeyword(lowerInput);
 
-                //mainWindow.AppendToChat("----------------- Cybersecurity Assistant - Response System -----------------");
+                // Simulated NLP Command Recognition
+                if (taskKeywords.Any(k => lowerInput.Contains(k)))
+                {
+                    mainWindow.AppendToChat("Got it! Opening the Task Assistant for you...");
 
+                    if (mainWindow.TaskWindow == null || !mainWindow.TaskWindow.IsVisible)
+                    {
+                        mainWindow.TaskWindow = new TaskWindow(mainWindow.taskAssistant);
+                        mainWindow.TaskWindow.Show();
+                    }
+                    else
+                    {
+                        mainWindow.TaskWindow.Activate(); // bring it to front if already open
+                    }
+
+                    return;
+                }
+
+
+                if (quizKeywords.Any(k => lowerInput.Contains(k)))
+                {
+                    Application.Current.Dispatcher.Invoke(() =>
+                    {
+                        QuizWindow quizWindow = new QuizWindow();
+                        quizWindow.Owner = Application.Current.MainWindow;
+                        quizWindow.ShowDialog();
+                    });
+
+                    mainWindow.AppendToChat("Quiz finished! Let me know if you want to play again.");
+                    return;
+                }
+
+                // 1️⃣ Check if we are in Task Assistant Mode
+                if (taskAssistantMode)
+                {
+                    taskAssistant.HandleInput(userInput);
+                    if (taskAssistant.ExitRequested)
+                    {
+                        taskAssistantMode = false;
+                    }
+                    return;
+                }
+
+                // 2️⃣ Validate Input
                 string validationResult = inputValidation.ValidateInput(userInput);
                 if (validationResult != "I didn’t quite understand that. Could you rephrase your question?")
                 {
@@ -169,11 +225,22 @@ namespace Chatbot
                     return;
                 }
 
-                string lowerInput = userInput.ToLower();
-                string keyword = FindKeyword(lowerInput);
-                string sentiment = sentimentAnalyzer(userInput);
+                // 3️⃣ Lowercase Input and Basic Variables
+                //string lowerInput = userInput.ToLower();
+                string userName = memoryManager.GetMemory("username") ?? "User";
+                string favoriteTopic = memoryManager.GetMemory("favoriteTopic") ?? "cybersecurity";
+                //string keyword = FindKeyword(lowerInput);
+                //string sentiment = sentimentAnalyzer(userInput);
 
-                // Custom check for recalling the favorite topic
+                // 4️⃣ Check if user typed "tasks" to enter Task Assistant
+                if (lowerInput.Contains("tasks"))
+                {
+                    taskAssistantMode = true;
+                    taskAssistant.Start();
+                    return;
+                }
+
+                // 5️⃣ Favorite Topic Recall
                 if (lowerInput.Contains("favorite topic") &&
                     (lowerInput.Contains("what") || lowerInput.Contains("remember") || lowerInput.Contains("do you")))
                 {
@@ -189,10 +256,10 @@ namespace Chatbot
                         mainWindow.AppendToChat($"\nI don’t have specific tips on {favoriteTopic} yet, but I’ll try to learn more!");
                     }
 
-                    return; // Exit after handling this custom response
+                    return;
                 }
 
-                // Remember favorite topic if mentioned
+                // 6️⃣ Remember Favorite Topic
                 foreach (var topic in topicTips.Keys)
                 {
                     if (lowerInput.Contains(topic.ToLower()))
@@ -205,7 +272,7 @@ namespace Chatbot
 
                 favoriteTopic = memoryManager.GetMemory("favoriteTopic") ?? "cybersecurity";
 
-                // MAIN RESPONSES LOGIC
+                // 7️⃣ Main Keyword Response Logic
                 if (responses.ContainsKey(keyword))
                 {
                     string randomResponse = responses[keyword][random.Next(responses[keyword].Count)];
@@ -222,7 +289,6 @@ namespace Chatbot
                 }
                 else if (!responses.ContainsKey(keyword) && lowerInput.Contains(favoriteTopic.ToLower()))
                 {
-                    // General message if favorite topic is mentioned but no keyword match
                     mainWindow.AppendToChat($"\nYou mentioned your favorite topic: {favoriteTopic}. Here's a helpful tip:");
 
                     if (topicTips.ContainsKey(favoriteTopic))
@@ -246,6 +312,7 @@ namespace Chatbot
                 mainWindow.AppendToChat($"Error processing the response: {ex.Message}");
             }
         }
+
 
 
         // Method to find the keyword in user input
@@ -273,7 +340,8 @@ namespace Chatbot
                                "- 'safe browsing' : Ask about safe browsing practices.\n" +
                                "- 'cybersecurity' : Ask about cybersecurity in general.\n" +
                                "- 'scam'          : Ask about scams and how to avoid them.\n" +
-                               "- 'privacy'       : Ask about protecting your privacy online.");
+                               "- 'privacy'       : Ask about protecting your privacy online.\n" +
+                               "- 'tasks'         : Display the task assistant menu. ");
         }
 
         // Method to adjust the tone of the response based on sentiment

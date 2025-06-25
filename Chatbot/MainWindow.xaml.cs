@@ -20,84 +20,159 @@ namespace Chatbot
         private UserInteraction userInteraction;
         private MemoryManager memoryManager;
         private ResponseSystem responseSystem;
-        private SentimentDetection sentimentDetection; // Create an instance of SentimentDetection
+        private SentimentDetection sentimentDetection;
         private SentimentDetection.SentimentAnalysisDelegate sentimentAnalyzer;
+
+        private TaskManager taskManager;
+        public TaskAssistant taskAssistant;
+        public TaskWindow taskWindow;          // ⬅️  new child window
+
         private string _userName;
         private string _favoriteTopic;
         private bool _awaitingNameInput = false;
         private bool _awaitingFavoriteTopicInput = false;
         private bool _awaitingExitConfirmation = false;
 
+        private bool _inTaskAssistantMode = false; // tracks if we're in Task Assistant mode
+
+        public TaskWindow TaskWindow { get; set; }
+
 
         public MainWindow()
         {
             InitializeComponent();
 
-            // Initialize components with UI callback
+            // ─── Initialise helper classes ──────────────────────────────────────
             voiceGreeting = new VoiceGreeting("audio/greeting.wav", AppendToChat);
             asciiDisplay = new AsciiDisplay(AppendToChat);
             userInteraction = new UserInteraction(AppendToChat);
             memoryManager = new MemoryManager(AppendToChat);
 
-            // Initialize sentiment detection and sentiment analyzer delegate
-            sentimentDetection = new SentimentDetection(); // Instantiate SentimentDetection
-            sentimentAnalyzer = new SentimentDetection.SentimentAnalysisDelegate(sentimentDetection.AnalyzeSentiment);
+            // Task subsystem
+            taskManager = new TaskManager();
+            taskAssistant = new TaskAssistant(taskManager, this);
 
-            // Initialize response system with all dependencies
-            responseSystem = new ResponseSystem(sentimentAnalyzer, memoryManager, this);
+            // Sentiment / response system
+            sentimentDetection = new SentimentDetection();
+            sentimentAnalyzer = new SentimentDetection.SentimentAnalysisDelegate(
+                                     sentimentDetection.AnalyzeSentiment);
 
-            // Play greeting and show header
+            responseSystem = new ResponseSystem(
+                                sentimentAnalyzer, memoryManager, this,
+                                taskManager, taskAssistant);
+
+            // Greet user
             asciiDisplay.ShowHeader();
             voiceGreeting.PlayGreeting();
-
-            // Prompt for user's name
             PromptForName();
         }
 
+        // ───────────────────────── User-flow helpers ──────────────────────────
         private void PromptForName()
         {
-            AppendToChat("Please enter your name:");
             _awaitingNameInput = true;
+            AppendToChat("Please enter your name:");
         }
 
         private void PromptForFavoriteTopic()
         {
-            AppendToChat("What's your favorite cybersecurity topic?");
             _awaitingFavoriteTopicInput = true;
+            AppendToChat("What's your favorite cybersecurity topic?");
         }
 
+        public void ActivateTaskAssistant()
+        {
+            _inTaskAssistantMode = true;
+            taskAssistant.Start();
+        }
+
+        // ───────────────────────── Button click handler ───────────────────────
         private void SendButton_Click(object sender, RoutedEventArgs e)
         {
             string userMessage = UserInput.Text.Trim();
-            if (string.IsNullOrEmpty(userMessage))
-                return;
+            if (string.IsNullOrEmpty(userMessage)) return;
 
-            // Right after trimming the message
             AppendToChat($"{(_userName ?? "User")}: {userMessage}");
+            UserInput.Clear();
 
+            // 1. Exit-confirmation branch
             if (_awaitingExitConfirmation)
             {
-                if (userMessage == "1")
+                HandleExitConfirmation(userMessage);
+                return;
+            }
+
+            // 2. Name / topic on-boarding flow
+            if (_awaitingNameInput || _awaitingFavoriteTopicInput)
+            {
+                HandleOnboarding(userMessage);
+                return;
+            }
+
+            // 3. Launch / focus Task Window
+            if (userMessage.Equals("task window", StringComparison.OrdinalIgnoreCase))
+            {
+                OpenOrFocusTaskWindow();
+                return;
+            }
+
+            // 4. Normal chatbot path  (still available while TaskWindow is open)
+            if (userMessage.Equals("exit", StringComparison.OrdinalIgnoreCase))
+            {
+                AppendToChat("\nAre you sure you want to exit?\n1. Yes\n2. No\nEnter your choice:");
+                _awaitingExitConfirmation = true;
+            }
+            else
+            {
+                responseSystem.GetResponse(userMessage);
+                AppendToChat("\nAsk me something (or type 'exit' to quit):");
+            }
+
+            // 5. Task Assistant mode
+            if (userMessage.Equals("task assistant", StringComparison.OrdinalIgnoreCase))
+            {
+                if (!_inTaskAssistantMode)
                 {
-                    AppendToChat("\nGoodbye! Stay safe online.");
-                    Application.Current.Shutdown();  // Closes the app
-                }
-                else if (userMessage == "2")
-                {
-                    AppendToChat("\nOkay, let's keep chatting!");
-                    _awaitingExitConfirmation = false;
+                    ActivateTaskAssistant();
                 }
                 else
                 {
-                    AppendToChat("Please enter 1 to exit or 2 to continue.");
+                    AppendToChat("You are already in Task Assistant mode.");
                 }
             }
-            else if (_awaitingNameInput)
+
+
+
+        }
+
+        // ───────────────────────── Helper branches ────────────────────────────
+        private void HandleExitConfirmation(string input)
+        {
+            if (input == "1")
             {
-                string validatedName = userInteraction.AskUserName(userMessage);
-                if (validatedName != null)
+                AppendToChat("\nGoodbye! Stay safe online.");
+                Application.Current.Shutdown();
+            }
+            else if (input == "2")
+            {
+                AppendToChat("\nOkay, let's keep chatting!");
+                _awaitingExitConfirmation = false;
+            }
+            else
+            {
+                AppendToChat("Please enter 1 to exit or 2 to continue.");
+            }
+        }
+
+        private void HandleOnboarding(string input)
+        {
+            if (_awaitingNameInput)
+            {
+                string validated = userInteraction.AskUserName(input);
+                if (validated != null)
                 {
-                    _userName = validatedName;
+                    _userName = validated;
+                    memoryManager.SetMemory("username", _userName);
                     userInteraction.DisplayWelcomeMessage(_userName);
                     _awaitingNameInput = false;
                     PromptForFavoriteTopic();
@@ -106,39 +181,44 @@ namespace Chatbot
                 {
                     AppendToChat("Please enter a valid name to continue.");
                 }
+                return;
             }
-            else if (_awaitingFavoriteTopicInput)
+
+            // awaiting favourite topic
+            string topic = userInteraction.AskFavoriteTopic(input);
+            if (topic != null)
             {
-                string validatedTopic = userInteraction.AskFavoriteTopic(userMessage);
-                if (validatedTopic != null)
-                {
-                    _favoriteTopic = validatedTopic;
-                    memoryManager.SetMemory("favoriteTopic", _favoriteTopic);
-                    _awaitingFavoriteTopicInput = false;
-                    AppendToChat($"Now that we know your favorite topic is \"{_favoriteTopic}\", ask me anything!");
-                }
-                else
-                {
-                    AppendToChat("Please enter a valid topic to continue.");
-                }
+                _favoriteTopic = topic;
+                memoryManager.SetMemory("favoriteTopic", _favoriteTopic);
+                _awaitingFavoriteTopicInput = false;
+                AppendToChat($"Great, \"{_favoriteTopic}\" noted – ask me anything!");
             }
             else
             {
-                if (userMessage.ToLower() == "exit")
-                {
-                    AppendToChat("\nAre you sure you want to exit?\n1. Yes\n2. No\nEnter your choice:");
-                    _awaitingExitConfirmation = true;
-                }
-                else
-                {
-                    responseSystem.GetResponse(userMessage); // Generate the bot's response
-                    AppendToChat("\nAsk me something (or type 'exit' to quit):"); // Prompt user again
-                }
+                AppendToChat("Please enter a valid topic to continue.");
             }
-            UserInput.Clear();
         }
 
+        private void OpenOrFocusTaskWindow()
+        {
+            if (taskWindow == null || !taskWindow.IsVisible)
+            {
+                // Create window, give assistant a new callback bound to that window
+                taskWindow = new TaskWindow(taskAssistant);
+                taskWindow.Closed += (_, __) =>
+                {
+                    taskAssistant.SetOutputCallback(null); // revert to chat output
+                    taskWindow = null;
+                };
+                taskWindow.Show();
+            }
+            else
+            {
+                taskWindow.Activate();
+            }
+        }
 
+        // ───────────────────────── Chat append helper ─────────────────────────
         public void AppendToChat(string message)
         {
             Chat.Inlines.Add(new Run(message + "\n")
