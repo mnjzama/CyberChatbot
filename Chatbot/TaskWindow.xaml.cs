@@ -36,6 +36,13 @@ namespace Chatbot
             // Play the Fade-In animation when the window is loaded
             var fadeInAnimation = (Storyboard)FindResource("FadeInAnimation");
             fadeInAnimation.Begin();
+
+            // Start rotating rings animations
+            var rotateLeft = (Storyboard)FindResource("RotateForeverLeft");
+            rotateLeft.Begin();
+
+            var rotateRight = (Storyboard)FindResource("RotateForeverRight");
+            rotateRight.Begin();
         }
 
         private void OnWindowClose(object sender, RoutedEventArgs e)
