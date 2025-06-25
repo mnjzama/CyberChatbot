@@ -2,7 +2,7 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Cybersecurity Task Manager"
-        Height="500" Width="600"
+        Height="600" Width="700"
         Background="#F7F7F7"
         WindowStartupLocation="CenterScreen">
 
@@ -22,32 +22,80 @@
                 Storyboard.TargetProperty="Opacity"
                 From="1" To="0" Duration="0:0:2"/>
         </Storyboard>
+
+        <!-- Infinite Rotation Animation -->
+        <Storyboard x:Key="RotateForeverLeft" RepeatBehavior="Forever">
+            <DoubleAnimation 
+                Storyboard.TargetName="RotateTransformLeft"
+                Storyboard.TargetProperty="Angle"
+                From="0" To="360" Duration="0:0:4" />
+        </Storyboard>
+        <Storyboard x:Key="RotateForeverRight" RepeatBehavior="Forever">
+            <DoubleAnimation 
+                Storyboard.TargetName="RotateTransformRight"
+                Storyboard.TargetProperty="Angle"
+                From="0" To="360" Duration="0:0:4" />
+        </Storyboard>
     </Window.Resources>
 
-    <!-- Window Border -->
     <Border BorderBrush="#2C3E50" BorderThickness="3" CornerRadius="10" Padding="15">
         <Grid Margin="10">
-            <!-- Title Bar with Color -->
-            <TextBlock x:Name="TaskHeading" Text="Task Assistant" FontSize="26" FontWeight="Bold" Margin="0,0,0,20" 
-                       Foreground="#34495E" HorizontalAlignment="Center" VerticalAlignment="Top"/>
 
-            <!-- Task Display Area with Better Scroll View -->
-            <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,40,0,70">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <!-- Heading -->
+                <RowDefinition Height="60" />
+                <!-- Animations row -->
+                <RowDefinition Height="*" />
+                <!-- Task display -->
+                <RowDefinition Height="Auto" />
+                <!-- Input and button -->
+            </Grid.RowDefinitions>
+
+            <!-- Title Bar at Top -->
+            <TextBlock x:Name="TaskHeading" Text="Task Assistant" FontSize="26" FontWeight="Bold" 
+                       Foreground="#34495E" HorizontalAlignment="Center" VerticalAlignment="Center"
+                       Grid.Row="0" Margin="0,0,0,5"/>
+
+            <!-- Animations row: left and right rotating rings -->
+            <Grid Grid.Row="1">
+                <Ellipse Width="45" Height="45" Stroke="#2980B9" StrokeThickness="4" Opacity="0.8"
+                         StrokeDashArray="5 5"
+                         HorizontalAlignment="Left" VerticalAlignment="Center" Margin="10,0,0,0"
+                         RenderTransformOrigin="0.5,0.5">
+                    <Ellipse.RenderTransform>
+                        <RotateTransform x:Name="RotateTransformLeft" />
+                    </Ellipse.RenderTransform>
+                </Ellipse>
+
+                <Ellipse Width="45" Height="45" Stroke="#E67E22" StrokeThickness="4" Opacity="0.8"
+                         StrokeDashArray="10 5 2 5"
+                         HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,10,0"
+                         RenderTransformOrigin="0.5,0.5">
+                    <Ellipse.RenderTransform>
+                        <RotateTransform x:Name="RotateTransformRight" />
+                    </Ellipse.RenderTransform>
+                </Ellipse>
+            </Grid>
+
+            <!-- Task Display Area -->
+            <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" Margin="0,0,0,10">
                 <TextBlock Name="TaskDisplay" TextWrapping="Wrap" FontSize="14" 
                            Foreground="#2C3E50" Padding="10" />
             </ScrollViewer>
 
-            <!-- Task Input Textbox with More Styling -->
-            <TextBox Name="TaskInput" Height="50" Margin="0,0,100,10" 
-                     VerticalAlignment="Bottom" FontSize="12" Padding="10"
-                     Background="#FFFFFF" BorderBrush="#7F8C8D" BorderThickness="2" 
-                     Foreground="#2C3E50" HorizontalContentAlignment="Left" />
-
-            <!-- Submit Button with Styling -->
-            <Button Content="Submit" Height="50" Width="110" HorizontalAlignment="Right"
-                    VerticalAlignment="Bottom" Margin="0,0,0,10" 
-                    Background="#2980B9" Foreground="White" FontWeight="Bold"
-                    BorderBrush="#21618C" BorderThickness="2" Click="Submit_Click"/>
+            <!-- Input and Submit Button -->
+            <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Stretch" Margin="0,10,0,0">
+                <TextBox Name="TaskInput" Height="40" Width="500"
+                         VerticalAlignment="Center" FontSize="12" Padding="10"
+                         Background="#FFFFFF" BorderBrush="#7F8C8D" BorderThickness="2" 
+                         Foreground="#2C3E50" HorizontalContentAlignment="Left" 
+                         Margin="0,0,10,0"/>
+                <Button Content="Submit" Height="40" Width="110" 
+                        Background="Green"  Foreground="White" FontWeight="Bold"
+                        BorderBrush="#21618C" BorderThickness="2" Click="Submit_Click"/>
+            </StackPanel>
         </Grid>
     </Border>
 </Window>
+

@@ -17,11 +17,18 @@ namespace Chatbot
         {
             // Initialize keywords grouped by sentiment category
             sentimentKeywords = new Dictionary<string, List<string>>()
-        {
-            { "worried", new List<string> { "worried", "anxious", "scared", "nervous", "concerned" } },
-            { "curious", new List<string> { "curious", "interested", "wonder", "want to know", "learning" } },
-            { "frustrated", new List<string> { "frustrated", "confused", "lost", "angry", "tired", "don't get it" } }
-        };
+            {
+                { "worried", new List<string>
+                    { "worried", "anxious", "scared", "nervous", "concerned", "fearful", "uneasy", "apprehensive", "stressed", "panic" }},
+                { "curious", new List<string>
+                    { "curious", "interested", "wonder", "want to know", "learning", "inquisitive", "explore", "question", "seek", "discover" }},
+                { "frustrated", new List<string>
+                    { "frustrated", "confused", "lost", "angry", "tired", "don't get it", "upset", "annoyed", "disappointed", "overwhelmed" }},
+                { "happy", new List<string>
+                    { "happy", "great", "good", "awesome", "excited", "love", "thank you", "thanks", "pleased", "joyful" }},
+                { "neutral", new List<string>
+                    { "okay", "fine", "normal", "neutral", "so-so", "alright", "average", "meh" }}
+            };
         }
 
         // Detect sentiment from user input based on keyword matches

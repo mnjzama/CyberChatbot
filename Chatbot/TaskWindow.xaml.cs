@@ -22,15 +22,19 @@ namespace Chatbot
     {
         private TaskAssistant taskAssistant;
 
-        public TaskWindow(TaskAssistant assistant)
+        public TaskWindow()
         {
             InitializeComponent();
+        }
+
+        public void SetAssistant(TaskAssistant assistant)
+        {
             taskAssistant = assistant;
 
-            // Redirect output to TaskDisplay
+            // Redirect output to the TaskDisplay TextBlock
             taskAssistant.SetOutputCallback(AppendToTaskDisplay);
 
-            // Start the assistant
+            // Start the assistant logic
             taskAssistant.Start();
 
             // Play the Fade-In animation when the window is loaded

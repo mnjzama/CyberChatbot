@@ -3,19 +3,21 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using System.Windows.Documents;
+using System.Windows.Media;
+using System.Windows;
 
 namespace Chatbot
 {
     internal class UserInteraction
     {
-        private readonly Action<string> appendToChat;
+        private readonly Action<Inline> appendToChat;
 
-        public UserInteraction(Action<string> appendToChat)
+        public UserInteraction(Action<Inline> appendToChat)
         {
             this.appendToChat = appendToChat;
         }
 
-        // Prompts the user to enter their name with validation
         public string AskUserName(string name)
         {
             if (string.IsNullOrWhiteSpace(name))
@@ -37,37 +39,39 @@ namespace Chatbot
             return name;
         }
 
-        // Validates if a string contains only digits
         private bool IsNumeric(string input)
         {
             return input.All(char.IsDigit);
         }
 
-        // Validates if a string contains only alphabetic characters
         private bool IsAlpha(string input)
         {
             return input.All(char.IsLetter);
         }
 
-        // Displays the personalized welcome message
         public void DisplayWelcomeMessage(string userName)
         {
             try
             {
-                appendToChat("---------------------------------------------------");
-                appendToChat("Welcome to Your Cybersecurity Assistant!");
-                appendToChat("---------------------------------------------------");
+                AppendColoredLine("---------------------------------------------------", Brushes.SlateGray);
+                AppendColoredLine("Welcome to Your Cybersecurity Assistant!", Brushes.DarkCyan, FontWeights.Bold);
+                AppendColoredLine("---------------------------------------------------", Brushes.SlateGray);
 
-                string welcomeMessage = $@"
-+--------------------------------------------------+
-|   Hello, {userName}!                             |
-|                                                  |
-|   I’m your Cyber Security Assistant – ready to   |
-|   help you detect threats, answer questions,     |
-|   and guide you through the digital world.       |
-+--------------------------------------------------+
-";
-                appendToChat(welcomeMessage);
+                var messageLines = new[]
+                {
+                "+--------------------------------------------------+",
+                $"|   Hello, {userName}!                             |",
+                "|                                                  |",
+                "|   I’m your Cyber Security Assistant – ready to   |",
+                "|   help you detect threats, answer questions,     |",
+                "|   and guide you through the digital world.       |",
+                "+--------------------------------------------------+"
+            };
+
+                foreach (string line in messageLines)
+                {
+                    AppendColoredLine(line, Brushes.DarkMagenta);
+                }
             }
             catch (Exception ex)
             {
@@ -83,17 +87,17 @@ namespace Chatbot
 
                 if (string.IsNullOrWhiteSpace(topic))
                 {
-                    appendToChat("You didn't enter anything. I'll take that as 'general cybersecurity'!");
+                    AppendColoredLine("You didn't enter anything. I'll take that as 'general cybersecurity'!", Brushes.DarkOrange);
                     return "general cybersecurity";
                 }
 
                 if (!topic.All(c => char.IsLetter(c) || char.IsWhiteSpace(c) || c == '-' || c == '_'))
                 {
                     DisplayError("Hmm, that doesn't look like a valid topic. Please enter a topic using letters and spaces only.");
-                    return null;  // invalid input
+                    return null;
                 }
 
-                appendToChat($"Great! I'll keep that in mind: \"{topic}\" is your favorite cybersecurity topic.");
+                AppendColoredLine($"Great! I'll keep that in mind: \"{topic}\" is your favorite cybersecurity topic.", Brushes.SeaGreen);
                 return topic;
             }
             catch (Exception ex)
@@ -103,11 +107,22 @@ namespace Chatbot
             }
         }
 
-
-        // Displays error messages
         private void DisplayError(string message)
         {
-            appendToChat($"[Error] {message}");
+            AppendColoredLine($"[Error] {message}", Brushes.Red, FontWeights.Bold);
+        }
+
+        private void AppendColoredLine(string message, Brush color, FontWeight? weight = null)
+        {
+            var run = new Run(message + "\n")
+            {
+                Foreground = color
+            };
+
+            if (weight.HasValue)
+                run.FontWeight = weight.Value;
+
+            appendToChat(run);
         }
     }
 }

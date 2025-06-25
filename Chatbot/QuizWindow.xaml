@@ -28,9 +28,15 @@
                 Storyboard.TargetProperty="Opacity"
                 From="0" To="1" Duration="0:0:1"/>
         </Storyboard>
+
+        <!-- Spinning wheel animation -->
+        <Storyboard x:Key="SpinAnimation" RepeatBehavior="Forever">
+            <DoubleAnimation
+                Storyboard.TargetProperty="(UIElement.RenderTransform).(RotateTransform.Angle)"
+                From="0" To="360" Duration="0:0:4" />
+        </Storyboard>
     </Window.Resources>
 
-    <!-- Window Border -->
     <Border BorderBrush="#3498DB" BorderThickness="5" CornerRadius="10" Padding="10">
         <Grid Margin="10">
             <Grid.RowDefinitions>
@@ -56,9 +62,7 @@
                            FontSize="14"
                            FontFamily="Consolas"
                            Foreground="#2C3E50" 
-                           Margin="0,0,0,10">
-                    <!-- Content will be dynamically added here -->
-                </TextBlock>
+                           Margin="0,0,0,10" />
             </ScrollViewer>
 
             <!-- Answer Input Area with styled TextBox and Button -->
@@ -70,6 +74,31 @@
                         FontWeight="Bold" Foreground="White" Background="#3498DB" 
                         BorderBrush="#2980B9" BorderThickness="1" Click="Submit_Click"/>
             </StackPanel>
+
+            <!-- Spinning wheels near bottom corners -->
+            <Ellipse x:Name="LeftSpinner" Width="30" Height="30"
+                     Stroke="#3498DB" StrokeThickness="4"
+                     StrokeDashArray="4 2"
+                     Fill="Transparent"
+                     HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="10,0,0,10"
+                     RenderTransformOrigin="0.5,0.5">
+                <Ellipse.RenderTransform>
+                    <RotateTransform />
+                </Ellipse.RenderTransform>
+            </Ellipse>
+
+            <Ellipse x:Name="RightSpinner" Width="30" Height="30"
+                     Stroke="#3498DB" StrokeThickness="4"
+                     StrokeDashArray="4 2"
+                     Fill="Transparent"
+                     HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,10,10"
+                     RenderTransformOrigin="0.5,0.5">
+                <Ellipse.RenderTransform>
+                    <RotateTransform />
+                </Ellipse.RenderTransform>
+            </Ellipse>
+
         </Grid>
     </Border>
 </Window>
+

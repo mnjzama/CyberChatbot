@@ -5,7 +5,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:Chatbot"
         mc:Ignorable="d"
-        Title="MainWindow" Height="600" Width="1000"
+        Title="MainWindow" Height="600" Width="1050"
         Background="#F7F7F7" WindowStartupLocation="CenterScreen">
 
     <Window.Resources>
@@ -38,8 +38,9 @@
                 <TextBlock x:Name="Chat"
                            TextWrapping="Wrap"
                            FontSize="16"
-                           FontFamily="Segoe UI"
+                           FontFamily="Consolas"
                            Foreground="#2C3E50" />
+
             </ScrollViewer>
         </Border>
 

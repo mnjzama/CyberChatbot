@@ -23,11 +23,10 @@ namespace Chatbot
         private readonly TaskAssistant taskAssistant;
         private bool taskAssistantMode = false;
 
-        private List<string> taskKeywords = new() { "remind", "reminder", "task", "set up", "add task" };
+        private List<string> taskKeywords = new() { "remind", "reminder", "task", "set up", "add task", "task assistant", "assistant" };
         private List<string> quizKeywords = new() { "quiz", "game", "test my knowledge" };
 
         public TaskWindow TaskWindow { get; set; }
-
 
         // Constructor to initialize the response system with predefined responses and tips
         public ResponseSystem(SentimentDetection.SentimentAnalysisDelegate analyzer, MemoryManager memory, MainWindow window, TaskManager taskManager, TaskAssistant assistant)
@@ -100,6 +99,34 @@ namespace Chatbot
                         "Privacy Tips:\n- Limit what you share on social media.\n- Adjust privacy settings on apps and browsers.\n- Use VPNs when browsing on public networks.",
                         "Protecting Your Privacy:\n- Think twice before sharing personal info.\n- Use encrypted apps like Signal or ProtonMail.\n- Remove unnecessary app permissions.",
                         "Online Privacy Practices:\n- Avoid posting your location in real-time.\n- Review account settings regularly.\n- Secure your devices with passcodes or biometrics."
+                    }},
+                    { "vpn", new List<string> {
+                        "What is a VPN?\n- VPN stands for Virtual Private Network.\n- It encrypts your connection, making it private and secure.",
+                        "VPN Benefits:\n- Protects your data on public Wi-Fi.\n- Hides your IP address and location.\n- Lets you browse safely, even abroad.",
+                        "Using VPNs:\n- Use trusted providers (avoid free VPNs).\n- Turn on your VPN before entering sensitive info.\n- Combine VPN use with other good habits like strong passwords."
+                    }},
+                    { "firewall", new List<string> {
+                        "What is a Firewall?\n- A firewall blocks unauthorized access to or from a network.\n- It acts as a barrier between trusted and untrusted systems.",
+                        "Types of Firewalls:\n- Software firewalls (installed on a device).\n- Hardware firewalls (protect whole networks).\n- Cloud firewalls (protect cloud services).",
+                        "Firewall Tips:\n- Keep it turned on.\n- Update regularly to block new threats.\n- Use in combination with antivirus software."
+                    }},
+
+                    { "malware", new List<string> {
+                        "What is Malware?\n- Malware is malicious software like viruses, spyware, or ransomware.\n- It can steal, damage, or lock your data.",
+                        "Preventing Malware:\n- Install antivirus and keep it updated.\n- Don’t open unknown email attachments.\n- Avoid downloading cracked software or files from shady sites.",
+                        "Signs of Malware:\n- Slow performance or crashes.\n- Unexpected pop-ups.\n- Programs installing themselves."
+                    }},
+
+                    { "mfa", new List<string> {
+                        "What is MFA?\n- Multi-Factor Authentication adds an extra layer of login security.\n- Combines something you know (password) with something you have (e.g., phone).",
+                        "Why Use MFA?\n- Even if your password is leaked, attackers can’t access your account.\n- It protects against phishing and brute-force attacks.",
+                        "MFA Tips:\n- Use app-based codes (like Google Authenticator) instead of SMS.\n- Enable MFA on all important accounts (email, banking, etc.)."
+                    }},
+
+                    { "encryption", new List<string> {
+                        "What is Encryption?\n- Encryption scrambles your data so only authorized users can read it.",
+                        "Types of Encryption:\n- Symmetric (same key to encrypt/decrypt).\n- Asymmetric (public/private key pairs).",
+                        "Why It Matters:\n- Encrypt sensitive files.\n- Use encrypted messaging apps.\n- Ensure websites use HTTPS."
                     }}
                 };
 
@@ -154,6 +181,31 @@ namespace Chatbot
                         "Limit sharing personal details on social media.",
                         "Use encrypted communication apps.",
                         "Check app permissions regularly."
+                    }},
+                    { "vpn", new List<string> {
+                        "A VPN encrypts your internet connection for privacy.",
+                        "Use a reputable VPN service to protect your data on public Wi-Fi.",
+                        "VPNs can help you access region-restricted content securely."
+                    }},
+                    { "firewall", new List<string> {
+                        "A firewall helps block unauthorized access to your network.",
+                        "Keep your firewall enabled to protect against threats.",
+                        "Regularly update your firewall settings for optimal security."
+                    }},
+                    { "malware", new List<string> {
+                        "Install antivirus software to detect and remove malware.",
+                        "Be cautious of downloading files from untrusted sources.",
+                        "Regularly scan your devices for malware infections."
+                    }},
+                    { "mfa", new List<string> {
+                        "Enable Multi-Factor Authentication for added security.",
+                        "MFA requires more than just a password to access accounts.",
+                        "Use app-based MFA for better security than SMS codes."
+                    }},
+                    { "encryption", new List<string> {
+                        "Encrypt sensitive files to protect them from unauthorized access.",
+                        "Use encrypted messaging apps for secure communication.",
+                        "Ensure websites use HTTPS for secure data transmission."
                     }}
                 };
             }
@@ -174,35 +226,38 @@ namespace Chatbot
                 string sentiment = sentimentAnalyzer(userInput);
                 string keyword = FindKeyword(lowerInput);
 
-                // Simulated NLP Command Recognition
                 if (taskKeywords.Any(k => lowerInput.Contains(k)))
                 {
-                    mainWindow.AppendToChat("Got it! Opening the Task Assistant for you...");
+                    mainWindow.AppendColorfulMessage("Got it! Opening the Task Assistant for you...");
 
-                    if (mainWindow.TaskWindow == null || !mainWindow.TaskWindow.IsVisible)
+                    if (mainWindow.taskWindow == null || !mainWindow.taskWindow.IsVisible)
                     {
-                        mainWindow.TaskWindow = new TaskWindow(mainWindow.taskAssistant);
-                        mainWindow.TaskWindow.Show();
+                        // Create TaskWindow first
+                        mainWindow.taskWindow = new TaskWindow();
+
+                        // Assign the existing taskAssistant
+                        mainWindow.taskWindow.SetAssistant(mainWindow.taskAssistant);
+
+                        mainWindow.taskWindow.Show();
                     }
                     else
                     {
-                        mainWindow.TaskWindow.Activate(); // bring it to front if already open
+                        mainWindow.taskWindow.Activate(); // bring it to front if already open
                     }
 
                     return;
                 }
 
-
                 if (quizKeywords.Any(k => lowerInput.Contains(k)))
                 {
                     Application.Current.Dispatcher.Invoke(() =>
                     {
-                        QuizWindow quizWindow = new QuizWindow();
+                        QuizWindow quizWindow = new QuizWindow(taskAssistant);
                         quizWindow.Owner = Application.Current.MainWindow;
                         quizWindow.ShowDialog();
                     });
 
-                    mainWindow.AppendToChat("Quiz finished! Let me know if you want to play again.");
+                    mainWindow.AppendColorfulMessage("Quiz finished! Let me know if you want to play again.");
                     return;
                 }
 
@@ -221,7 +276,7 @@ namespace Chatbot
                 string validationResult = inputValidation.ValidateInput(userInput);
                 if (validationResult != "I didn’t quite understand that. Could you rephrase your question?")
                 {
-                    mainWindow.AppendToChat(validationResult);
+                    mainWindow.AppendColorfulMessage(validationResult);
                     return;
                 }
 
@@ -244,16 +299,16 @@ namespace Chatbot
                 if (lowerInput.Contains("favorite topic") &&
                     (lowerInput.Contains("what") || lowerInput.Contains("remember") || lowerInput.Contains("do you")))
                 {
-                    mainWindow.AppendToChat($"\nOf course I remember, {userName}! You said your favorite topic is {favoriteTopic}.");
+                    mainWindow.AppendColorfulMessage($"\nOf course I remember, {userName}! You said your favorite topic is {favoriteTopic}.");
 
                     if (topicTips.ContainsKey(favoriteTopic))
                     {
                         string randomTip = topicTips[favoriteTopic][random.Next(topicTips[favoriteTopic].Count)];
-                        mainWindow.AppendToChat($"\nHere's something interesting about {favoriteTopic}:\n{randomTip}");
+                        mainWindow.AppendColorfulMessage($"\nHere's something interesting about {favoriteTopic}:\n{randomTip}");
                     }
                     else
                     {
-                        mainWindow.AppendToChat($"\nI don’t have specific tips on {favoriteTopic} yet, but I’ll try to learn more!");
+                        mainWindow.AppendColorfulMessage($"\nI don’t have specific tips on {favoriteTopic} yet, but I’ll try to learn more!");
                     }
 
                     return;
@@ -265,7 +320,7 @@ namespace Chatbot
                     if (lowerInput.Contains(topic.ToLower()))
                     {
                         memoryManager.SetMemory("favoriteTopic", topic);
-                        mainWindow.AppendToChat($"\nThanks for mentioning {topic}, {userName}! Here's what I have about {topic}:");
+                        mainWindow.AppendColorfulMessage($"\nThanks for mentioning {topic}, {userName}! Here's what I have about {topic}:");
                         break;
                     }
                 }
@@ -289,21 +344,21 @@ namespace Chatbot
                 }
                 else if (!responses.ContainsKey(keyword) && lowerInput.Contains(favoriteTopic.ToLower()))
                 {
-                    mainWindow.AppendToChat($"\nYou mentioned your favorite topic: {favoriteTopic}. Here's a helpful tip:");
+                    mainWindow.AppendColorfulMessage($"\nYou mentioned your favorite topic: {favoriteTopic}. Here's a helpful tip:");
 
                     if (topicTips.ContainsKey(favoriteTopic))
                     {
                         string randomTip = topicTips[favoriteTopic][random.Next(topicTips[favoriteTopic].Count)];
-                        mainWindow.AppendToChat($"\n{randomTip}");
+                        mainWindow.AppendColorfulMessage($"\n{randomTip}");
                     }
                     else
                     {
-                        mainWindow.AppendToChat($"\nI’m glad you're interested in {favoriteTopic}, but I don’t have tips on that yet.");
+                        mainWindow.AppendColorfulMessage($"\nI’m glad you're interested in {favoriteTopic}, but I don’t have tips on that yet.");
                     }
                 }
                 else
                 {
-                    mainWindow.AppendToChat("\nI didn’t quite understand that. Could you rephrase your question?");
+                    mainWindow.AppendColorfulMessage("\nI didn’t quite understand that. Could you rephrase your question?");
                     ShowHint();
                 }
             }
@@ -312,8 +367,6 @@ namespace Chatbot
                 mainWindow.AppendToChat($"Error processing the response: {ex.Message}");
             }
         }
-
-
 
         // Method to find the keyword in user input
         private string FindKeyword(string input)
@@ -330,28 +383,45 @@ namespace Chatbot
         // Method to show hints for user input
         private void ShowHint()
         {
-            mainWindow.AppendToChat("\nHere are some topics you can ask about:\n" +
-                               "- 'hello'         : Greetings.\n" +
-                               "- 'how are you'   : Ask about my status.\n" +
-                               "- 'purpose'       : Ask about my purpose.\n" +
-                               "- 'help'          : Ask for general help.\n" +
-                               "- 'password'      : Ask about password safety.\n" +
-                               "- 'phishing'      : Ask about phishing scams.\n" +
-                               "- 'safe browsing' : Ask about safe browsing practices.\n" +
-                               "- 'cybersecurity' : Ask about cybersecurity in general.\n" +
-                               "- 'scam'          : Ask about scams and how to avoid them.\n" +
-                               "- 'privacy'       : Ask about protecting your privacy online.\n" +
-                               "- 'tasks'         : Display the task assistant menu. ");
+            mainWindow.AppendToChat(
+                "\n🧠 Here are some topics you can ask me about:\n\n" +
+
+                "💬 General:\n" +
+                "👋  **hello**          – Greet me.\n" +
+                "😊  **how are you**    – Check how I'm doing.\n" +
+                "🎯  **purpose**        – Learn my purpose.\n" +
+                "🆘  **help**           – Get general assistance.\n" +
+                "📋  **tasks**          – See task assistant features.\n\n" +
+
+                "🔒 Security & Privacy:\n" +
+                "🔐  **password**       – Tips on strong passwords.\n" +
+                "🎣  **phishing**       – Avoid phishing scams.\n" +
+                "🕵️  **privacy**        – Protect your personal info.\n" +
+                "🌐  **safe browsing**  – Browse safely online.\n" +
+                "🚫  **scam**           – Identify online scams.\n" +
+                "🛡️  **cybersecurity**  – General cybersecurity advice.\n" +
+                "🧩  **quiz**           – Take a fun cybersecurity quiz!\n\n" +
+
+                "🛠️ Advanced Topics:\n" +
+                "🛡️  **firewall**       – Learn about firewalls.\n" +
+                "📶  **vpn**            – Understand VPN benefits.\n" +
+                "🦠  **malware**        – Know about malware threats.\n" +
+                "🔑  **mfa**            – Multi-factor authentication.\n" +
+                "🔏  **encryption**     – Protect data with encryption.\n"
+            );
         }
+
 
         // Method to adjust the tone of the response based on sentiment
         private string AdjustToneWithSentiment(string response, string sentiment, string userName)
         {
             return sentiment switch
             {
-                "worried" => $"{userName}, it's okay to feel that way. Here's something that might help:\n{response}",
-                "frustrated" => $"{userName}, don't worry — cybersecurity can be tricky, but I'm here to help:\n{response}",
-                "curious" => $"That's great, {userName}! Let's explore it:\n{response}",
+                "worried" => $"{userName}, it's totally understandable to feel that way. Here's something that might help:\n{response}",
+                "frustrated" => $"{userName}, I know cybersecurity can be tricky, but I'm here to guide you step-by-step:\n{response}",
+                "curious" => $"Awesome curiosity, {userName}! Let's dive into it:\n{response}",
+                "happy" => $"I'm glad to hear that, {userName}! Here's some info to keep that good vibe going:\n{response}",
+                "neutral" => $"{userName}, thanks for sharing. Here's some info you might find useful:\n{response}",
                 _ => $"{userName}, {response}"
             };
         }

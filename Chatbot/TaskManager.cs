@@ -7,23 +7,27 @@ using System.Threading.Tasks;
 namespace Chatbot
 {
     public class TaskManager
-    {
-        private List<Task> tasks = new List<Task>();
-        private int nextId = 1;
+    { 
+        private List<Task> tasks = new List<Task>(); // List to store tasks
+        private int nextId = 1; // Variable to generate unique IDs for tasks
 
+        // Method to add a new task
         public void AddTask(string title, string description, DateTime? reminderDate = null)
         {
             tasks.Add(new Task(nextId++, title, description, reminderDate));
         }
 
+        // Method to get all tasks
         public List<Task> GetAllTasks()
         {
             return tasks;
         }
 
+        // Method to get a task by its ID
         public Task GetTaskById(int id) =>
             tasks.FirstOrDefault(t => t.Id == id);
 
+        // Method to update an existing task
         public bool UpdateTask(int id, string newTitle, string newDescription, DateTime? newReminder)
         {
             var task = GetTaskById(id);
@@ -37,6 +41,7 @@ namespace Chatbot
             return false;
         }
 
+        // Method to mark a task as completed
         public bool CompleteTask(int id)
         {
             var task = GetTaskById(id);
@@ -48,6 +53,7 @@ namespace Chatbot
             return false;
         }
 
+        // Method to delete a task by its ID
         public bool DeleteTask(int id)
         {
             var task = GetTaskById(id);
@@ -59,22 +65,21 @@ namespace Chatbot
             return false;
         }
 
+        // Method to get a formatted string of all tasks
         public string GetFormattedTaskList()
         {
             if (tasks.Count == 0)
             {
-                return "No tasks have been added yet.";
+                return "📋 You currently have no tasks. Use option 1 to add a new task.";
             }
 
-            string output = "----- Your Tasks -----\n";
+            string output = "🗒️  ----- Your Tasks -----\n\n";
             foreach (var task in tasks)
             {
-                output += $"{task}\n-----------------------\n";
+                output += $"{task}\n────────────────────────\n";
             }
+            output += $"Total Tasks: {tasks.Count}\n";
             return output;
         }
     }
-
-
-
 }

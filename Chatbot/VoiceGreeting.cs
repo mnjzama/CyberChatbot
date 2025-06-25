@@ -4,15 +4,18 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Media;
+using System.Windows.Documents;
+using System.Windows.Media;
+using System.Windows;
 
 namespace Chatbot
 {
     public class VoiceGreeting
     {
         private readonly string audioFilePath;
-        private readonly Action<string> appendToChat;
+        private readonly Action<Inline> appendToChat;
 
-        public VoiceGreeting(string path, Action<string> appendToChat)
+        public VoiceGreeting(string path, Action<Inline> appendToChat)
         {
             audioFilePath = path;
             this.appendToChat = appendToChat;
@@ -20,8 +23,8 @@ namespace Chatbot
 
         public void PlayGreeting()
         {
-            string quote = "In the world of cybersecurity, the best defense is a good offense — stay ahead of the threat. - Mandlenkosi Njabulo Zama";
-            appendToChat(quote);
+            string quote = "\t\t\tEncrypt everything, expose nothing. - Mandlenkosi Njabulo Zama";
+            AppendColoredText(quote);
 
             try
             {
@@ -31,15 +34,45 @@ namespace Chatbot
                     player.PlaySync();
                 }
 
-                string greetingDone = "\t\t\tVoice greeting completed. Welcome to your Cyber Chatbot!";
-                appendToChat(greetingDone);
+                string greetingDone = "\t\t\t\tVoice greeting completed. Welcome to your CyberBot!";
+                AppendColoredText(greetingDone);
             }
             catch (Exception ex)
             {
-                appendToChat($"Error playing greeting: {ex.Message}");
+                AppendColoredText($"Error playing greeting: {ex.Message}");
             }
 
-            appendToChat("\n");
+            // Add a newline run
+            appendToChat(new Run("\n"));
+        }
+
+        private void AppendColoredText(string text)
+        {
+            var colors = new Brush[]
+            {
+            Brushes.DarkMagenta,
+            Brushes.DarkCyan,
+            Brushes.OrangeRed,
+            Brushes.ForestGreen,
+            Brushes.SteelBlue,
+            Brushes.Goldenrod,
+            Brushes.MediumVioletRed
+            };
+
+            string[] words = text.Split(' ');
+
+            for (int i = 0; i < words.Length; i++)
+            {
+                var run = new Run(words[i] + (i == words.Length - 1 ? "" : " "))
+                {
+                    Foreground = colors[i % colors.Length],
+                    FontWeight = FontWeights.Bold
+                };
+                appendToChat(run);
+            }
+
+            // Add a newline at the end
+            appendToChat(new Run("\n"));
         }
     }
 }

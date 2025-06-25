@@ -4,15 +4,31 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using System.Windows.Documents;
+using System.Windows.Media;
+using System.Windows;
 
 namespace Chatbot
 {
     internal class AsciiDisplay
     {
         private readonly string asciiArtPath = "art/asciiart.txt";
-        private readonly Action<string> appendToChat;
+        private readonly Action<Inline> appendToChat;
 
-        public AsciiDisplay(Action<string> appendToChat)
+        // Define a color palette
+        Brush[] colors = new Brush[]
+        {
+                Brushes.DarkRed,
+                Brushes.OrangeRed,
+                Brushes.Goldenrod,
+                Brushes.ForestGreen,
+                Brushes.Teal,
+                Brushes.MediumBlue,
+                Brushes.DarkViolet,
+                Brushes.DeepPink
+        };
+
+        public AsciiDisplay(Action<Inline> appendToChat)
         {
             this.appendToChat = appendToChat;
         }
@@ -23,21 +39,45 @@ namespace Chatbot
             {
                 if (File.Exists(asciiArtPath))
                 {
-                    string asciiArt = File.ReadAllText(asciiArtPath);
-                    appendToChat(asciiArt);
+                    string[] lines = File.ReadAllLines(asciiArtPath);
+
+                    for (int i = 0; i < lines.Length; i++)
+                    {
+                        var run = new Run(lines[i] + "\n")
+                        {
+                            Foreground = colors[i % colors.Length]
+                        };
+                        appendToChat(run);
+                    }
                 }
                 else
                 {
-                    appendToChat("ASCII art file not found at: " + asciiArtPath);
+                    appendToChat(new Run("ASCII art file not found at: " + asciiArtPath) { Foreground = Brushes.Red });
                 }
             }
             catch (Exception ex)
             {
-                appendToChat("Error loading ASCII art: " + ex.Message);
+                appendToChat(new Run("Error loading ASCII art: " + ex.Message) { Foreground = Brushes.Red });
             }
 
-            appendToChat("\n\t\t\tWELCOME TO THE CYBERSECURITY AWARENESS CHATBOT\n");
-            //appendToChat("\n");
+            string message = "WELCOME TO THE CYBERSECURITY AWARENESS CHATBOT";
+            string[] words = message.Split(' ');
+
+            // Add leading spacing/tabs
+            appendToChat(new Run("\n\t\t\t\t"));
+
+            for (int i = 0; i < words.Length; i++)
+            {
+                var run = new Run(words[i] + " ")
+                {
+                    Foreground = colors[i % colors.Length],
+                    FontWeight = FontWeights.Bold
+                };
+                appendToChat(run);
+            }
+
+            // Add a newline at the end
+            appendToChat(new Run("\n"));
         }
     }
 }

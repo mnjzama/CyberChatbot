@@ -10,28 +10,36 @@ namespace Chatbot
     public class TaskAssistant
     {
         private TaskManager taskManager;
-        private MainWindow mainWindow; // reference to your main UI window
-        private ActivityLog activityLog; // Log for actions
+        private MainWindow mainWindow;
+        private ActivityLog activityLog;
         public bool ExitRequested { get; private set; } = false;
 
         private Action<string> outputCallback;
 
         private bool expectingUpdateId = false;
-        private bool expectingNewTitle = false;
-        private bool expectingNewDescription = false;
-        private bool expectingNewReminder = false;
-        private int updateTaskId;
-
-        //private bool expectingUpdateId = false;
         private bool updatingTask = false;
         private int taskIdToUpdate = -1;
 
-        public TaskAssistant(TaskManager taskManager, MainWindow mainWindow)
+        private bool expectingTitle = false;
+        private bool expectingDescription = false;
+        private bool expectingReminder = false;
+
+        private bool expectingCompleteId = false;
+        private bool expectingDeleteId = false;
+
+        private string tempTitle;
+        private string tempDescription;
+        private DateTime? reminderDate = null;
+
+        private TaskWindow taskWindow;
+        public TaskAssistant(TaskManager taskManager, MainWindow mainWindow, TaskWindow taskWindow)
         {
             this.taskManager = taskManager;
             this.mainWindow = mainWindow;
+            this.taskWindow = taskWindow;
             this.activityLog = new ActivityLog();
         }
+
 
         public void Start()
         {
@@ -41,168 +49,142 @@ namespace Chatbot
 
         private void ShowMainMenu()
         {
-            Output("----- Task Assistant -----\n" +
-                   "1. Add a Task\n" +
-                   "2. View Tasks\n" +
-                   "3. Complete a Task\n" +
-                   "4. Delete a Task\n" +
-                   "5. Update a Task\n" +
-                   "6. Show Activity Log\n" +
-                   "7. Exit Assistant\n" +
-                   "Please select an option (1-7):");
+            Output("\n🎯 [Task Assistant Menu]\n" +
+                   "━━━━━━━━━━━━━━━━━━━━━━━━\n" +
+                   "1️⃣  Add a Task\n" +
+                   "2️⃣  View All Tasks\n" +
+                   "3️⃣  Mark Task as Completed\n" +
+                   "4️⃣  Delete a Task\n" +
+                   "5️⃣  Update a Task\n" +
+                   "6️⃣  View Activity Log\n" +
+                   "7️⃣  Exit Assistant\n" +
+                   "━━━━━━━━━━━━━━━━━━━━━━━━\n" +
+                   "📥 Enter your choice (1–7):");
         }
 
         public void HandleInput(string userInput)
         {
-            // Handle the command to show the activity log
-            if (userInput.ToLower().Contains("show activity log") || userInput.ToLower().Contains("what have you done for me"))
+            if (userInput.ToLower().Contains("show activity log") || userInput.ToLower().Contains("what have you done"))
             {
                 DisplayActivityLog();
                 return;
             }
 
-            // Handle other inputs (tasks, delete, update, etc.)
-            if (expectingTitle || expectingDescription || expectingReminder)
+            if (expectingTitle || expectingDescription || expectingReminder ||
+                expectingUpdateId || updatingTask || expectingCompleteId || expectingDeleteId)
             {
                 HandleSubInput(userInput);
                 return;
             }
 
-            // Main menu options
-            int option;
-            if (int.TryParse(userInput, out option))
+            if (int.TryParse(userInput, out int option))
             {
                 switch (option)
                 {
                     case 1:
-                        Output("Please enter the task title:");
+                        Output("\n📝 What is the task title?");
                         expectingTitle = true;
                         return;
                     case 2:
-                        Output(taskManager.GetFormattedTaskList());
+                        Output("\n" + taskManager.GetFormattedTaskList());
                         ShowMainMenu();
                         return;
                     case 3:
-                        Output("Enter the ID of the task to mark as completed:");
-                        expectingDescription = true;
+                        Output("\n✅ Enter the Task ID to mark as completed:");
+                        expectingCompleteId = true;
                         return;
                     case 4:
-                        Output("Enter the ID of the task to delete:");
-                        expectingDescription = true;
+                        Output("\n🗑️ Enter the Task ID to delete:");
+                        expectingDeleteId = true;
                         return;
                     case 5:
-                        Output("Enter the ID of the task you want to update:");
+                        Output("\n✏️ Enter the Task ID to update:");
                         expectingUpdateId = true;
                         return;
                     case 6:
                         DisplayActivityLog();
                         return;
                     case 7:
-                        Output("Exiting Task Assistant. Returning to main chatbot.");
+                        Output("\n👋 Exiting Task Assistant. Returning to the chatbot...");
+                        ExitRequested = true;
+                        taskWindow?.Close();
                         return;
                     default:
-                        Output("Invalid option. Please select a number between 1 and 7.");
+                        Output("⚠️ Please enter a number between 1 and 7.");
                         return;
                 }
             }
             else
             {
-                Output("Please enter a valid option number from the menu.");
+                Output("❌ Invalid input. Please enter a number from the menu.");
             }
         }
 
-
-        // For simplicity, flags to track multi-step flows:
-        private bool expectingTitle = false;
-        private bool expectingDescription = false;
-        private bool expectingReminder = false;
-        private string tempTitle;
-        private string tempDescription;
-        private DateTime? reminderDate = null;
-
-        private bool expectingCompleteId = false;
-        private bool expectingDeleteId = false;
-
         public void HandleSubInput(string userInput)
         {
-            // ─── ADD or UPDATE: TITLE ────────────────────────
             if (expectingTitle)
             {
                 tempTitle = userInput;
-                Output("Enter a description for the task:");
+                Output("🗒️ Now enter a short description for the task:");
                 expectingTitle = false;
                 expectingDescription = true;
                 return;
             }
 
-            // ─── ADD or UPDATE: DESCRIPTION ──────────────────
             if (expectingDescription)
             {
                 tempDescription = userInput;
-                Output("Enter a reminder date (dd/MM/yyyy) or press Enter to skip:");
+                Output("⏰ Do you want to set a reminder? Enter date (dd/MM/yyyy) or press Enter to skip:");
                 expectingDescription = false;
                 expectingReminder = true;
                 return;
             }
 
-            // ─── ADD or UPDATE: REMINDER DATE + SAVE ─────────
             if (expectingReminder)
             {
-                reminderDate = null; // use the class-level variable
+                reminderDate = null;
 
                 if (!string.IsNullOrWhiteSpace(userInput))
                 {
-                    if (!DateTime.TryParseExact(
-                            userInput, "dd/MM/yyyy",
-                            null,
-                            System.Globalization.DateTimeStyles.None,
-                            out DateTime parsedDate))
+                    if (!DateTime.TryParseExact(userInput, "dd/MM/yyyy", null, System.Globalization.DateTimeStyles.None, out DateTime parsedDate))
                     {
-                        Output("Invalid date format. Please enter the date as dd/MM/yyyy or press Enter to skip:");
-                        return; // remain in reminder input state
+                        Output("❌ Invalid format. Use dd/MM/yyyy or press Enter to skip:");
+                        return;
                     }
-
                     if (parsedDate.Date < DateTime.Today)
                     {
-                        Output("The reminder date cannot be in the past. Please enter a valid future date or press Enter to skip:");
+                        Output("⚠️ Reminder can't be set in the past. Try a future date:");
                         return;
                     }
 
                     reminderDate = parsedDate;
                 }
 
-                if (updatingTask)  // ♦ CALL UPDATE METHOD ♦
+                if (updatingTask)
                 {
                     HandleUpdateTask();
                 }
-                else  // ♦ CALL ADD METHOD ♦
+                else
                 {
                     HandleAddTask();
                 }
 
-                // Reset all input flags
-                tempTitle = null;
-                tempDescription = null;
-                reminderDate = null;
-                expectingReminder = false;
-
-                // Go back to the main menu
+                ResetInputFlags();
                 ShowMainMenu();
                 return;
             }
 
-            // ─── COMPLETE ─────────────────────────────────────
             if (expectingCompleteId)
             {
                 if (int.TryParse(userInput, out int completeId))
                 {
                     Output(taskManager.CompleteTask(completeId)
-                          ? "Task marked as completed."
-                          : "Task ID not found.");
+                        ? "\n✅ Task marked as completed!\n"
+                        : "❌ Task ID not found.");
                 }
                 else
                 {
-                    Output("Invalid ID.");
+                    Output("❌ Invalid ID. Please enter a number.");
                 }
 
                 expectingCompleteId = false;
@@ -210,18 +192,17 @@ namespace Chatbot
                 return;
             }
 
-            // ─── DELETE ───────────────────────────────────────
             if (expectingDeleteId)
             {
                 if (int.TryParse(userInput, out int deleteId))
                 {
                     Output(taskManager.DeleteTask(deleteId)
-                          ? "Task deleted successfully."
-                          : "Task ID not found.");
+                        ? "\n🗑️ Task deleted successfully!\n"
+                        : "❌ Task ID not found.");
                 }
                 else
                 {
-                    Output("Invalid ID.");
+                    Output("❌ Invalid ID. Please enter a number.");
                 }
 
                 expectingDeleteId = false;
@@ -229,7 +210,6 @@ namespace Chatbot
                 return;
             }
 
-            // ─── UPDATE: ID SELECTION ─────────────────────────
             if (expectingUpdateId)
             {
                 if (int.TryParse(userInput, out int updateId))
@@ -237,22 +217,21 @@ namespace Chatbot
                     var task = taskManager.GetTaskById(updateId);
                     if (task != null)
                     {
+                        Output("\n✏️ Task found. Let's update it.\nEnter new title:");
                         taskIdToUpdate = updateId;
                         updatingTask = true;
                         expectingUpdateId = false;
-
-                        Output("Enter new title for the task:");
                         expectingTitle = true;
                         return;
                     }
                     else
                     {
-                        Output("Task ID not found. Please provide a valid task ID.");
+                        Output("❌ Task ID not found.");
                     }
                 }
                 else
                 {
-                    Output("Invalid ID. Please enter a valid task ID.");
+                    Output("❌ Invalid input. Enter a valid task ID.");
                 }
 
                 expectingUpdateId = false;
@@ -260,68 +239,105 @@ namespace Chatbot
                 return;
             }
 
-            // ─── FALLBACK ─────────────────────────────────────
-            Output("I didn’t quite understand that. Please select an option from the menu.");
+            Output("🤖 I didn’t understand that. Please use the menu.");
         }
 
-        // Handle adding a new task
         private void HandleAddTask()
         {
             taskManager.AddTask(tempTitle, tempDescription, reminderDate);
 
-            // Log task addition
-            activityLog.AddLog($"Task added: {tempTitle}");
+            // Compose reminder info if set
+            string reminderInfo = "";
+            if (reminderDate.HasValue)
+            {
+                int daysFromNow = (reminderDate.Value.Date - DateTime.Today).Days;
+                reminderInfo = $" (Reminder set for {daysFromNow} day{(daysFromNow == 1 ? "" : "s")} from now)";
 
-            Output("Task added successfully!");
+                // Log reminder separately too
+                activityLog.AddLog($"🔔 Reminder set: '{tempTitle}' on {reminderDate.Value:dd/MM/yyyy}");
+            }
+
+            activityLog.AddLog($"📌 Task added: '{tempTitle}' / '{tempDescription}'{reminderInfo}");
+            Output("✅ Task added successfully!\n");
         }
 
-        // Handle updating an existing task
         private void HandleUpdateTask()
         {
             bool success = taskManager.UpdateTask(taskIdToUpdate, tempTitle, tempDescription, reminderDate);
             if (success)
             {
-                // Log task update action
-                activityLog.AddLog($"Task updated: ID {taskIdToUpdate} - {tempTitle}");
-
-                Output("Task updated successfully!");
-                updatingTask = false;
-                taskIdToUpdate = -1; // Reset task ID after successful update
+                string reminderInfo = "";
+                if (reminderDate.HasValue)
+                {
+                    int daysFromNow = (reminderDate.Value.Date - DateTime.Today).Days;
+                    reminderInfo = $" (Reminder updated to {daysFromNow} day{(daysFromNow == 1 ? "" : "s")} from now)";
+                    activityLog.AddLog($"🔔 Reminder updated: '{tempTitle}' on {reminderDate.Value:dd/MM/yyyy}");
+                }
+                activityLog.AddLog($"🔁 Task updated: ID {taskIdToUpdate} - '{tempTitle}' / '{tempDescription}'{reminderInfo}");
+                Output("✅ Task updated successfully!\n");
             }
             else
             {
-                Output("Task update failed. Task not found. Please check the task ID and try again.");
-                // Keep the task updating flag to re-prompt for correct task ID
+                Output("❌ Task update failed. Task not found.");
             }
         }
 
-        // Display the Activity Log
+        public void MarkTaskCompleted(int taskId)
+        {
+            if (taskManager.CompleteTask(taskId))
+            {
+                var task = taskManager.GetTaskById(taskId);
+                activityLog.AddLog($"✔️ Task completed: '{task.Title}' (ID: {taskId})");
+                Output("✅ Task marked as completed!\n");
+            }
+            else
+            {
+                Output("❌ Task ID not found.");
+            }
+        }
+
+
         private void DisplayActivityLog()
         {
             var logEntries = activityLog.GetLogEntries();
+            Output("\n📜 [Activity Log]\n━━━━━━━━━━━━━━━\n");
 
-            Output("----- Activity Log -----");
-            foreach (var entry in logEntries)
+            if (logEntries.Count == 0)
             {
-                Output(entry);
+                Output("No activities yet.");
             }
-            Output("----- End of Log -----");
+            else
+            {
+                int count = 1;
+                foreach (var entry in logEntries)
+                {
+                    Output($"{count}. {entry}\n");
+                    count++;
+                }
+            }
+
+            Output("━━━━━━━━━━━━━━━\n");
             ShowMainMenu();
         }
 
-        private bool IsValidReminderDate(DateTime? reminderDate)
+        private void ResetInputFlags()
         {
-            if (reminderDate == null)
-            {
-                return true; // Optional reminder
-            }
-            return reminderDate.Value.Date >= DateTime.Today;
+            tempTitle = null;
+            tempDescription = null;
+            reminderDate = null;
+
+            expectingTitle = false;
+            expectingDescription = false;
+            expectingReminder = false;
+            updatingTask = false;
+            taskIdToUpdate = -1;
         }
 
         public void SetOutputCallback(Action<string> callback)
         {
             outputCallback = callback;
         }
+
         private void Output(string message)
         {
             if (outputCallback != null)
@@ -329,5 +345,22 @@ namespace Chatbot
             else
                 mainWindow.AppendToChat(message);
         }
+
+        public void LogQuizStarted()
+        {
+            activityLog.AddLog("🎮 Quiz started");
+        }
+
+        public void LogQuizCompleted()
+        {
+            activityLog.AddLog("🏆 Quiz completed");
+        }
+
+        public void SetTaskWindow(TaskWindow window)
+        {
+            this.taskWindow = window;
+        }
+
     }
+
 }

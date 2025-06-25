@@ -43,14 +43,22 @@ namespace Chatbot
             InitializeComponent();
 
             // ─── Initialise helper classes ──────────────────────────────────────
-            voiceGreeting = new VoiceGreeting("audio/greeting.wav", AppendToChat);
-            asciiDisplay = new AsciiDisplay(AppendToChat);
-            userInteraction = new UserInteraction(AppendToChat);
+            voiceGreeting = new VoiceGreeting("audio/greeting.wav", AppendInlineToChat);
+            asciiDisplay = new AsciiDisplay(AppendInlineToChat);
+            userInteraction = new UserInteraction(AppendInlineToChat);
             memoryManager = new MemoryManager(AppendToChat);
 
-            // Task subsystem
+            // Initialize task subsystem
             taskManager = new TaskManager();
-            taskAssistant = new TaskAssistant(taskManager, this);
+
+            // Create TaskWindow (without showing it)
+            taskWindow = new TaskWindow();
+
+            // Create TaskAssistant and pass the TaskWindow
+            taskAssistant = new TaskAssistant(taskManager, this, taskWindow);
+
+            // Pass TaskAssistant back to TaskWindow, so it can use it
+            taskWindow.SetAssistant(taskAssistant);
 
             // Sentiment / response system
             sentimentDetection = new SentimentDetection();
@@ -203,13 +211,19 @@ namespace Chatbot
         {
             if (taskWindow == null || !taskWindow.IsVisible)
             {
-                // Create window, give assistant a new callback bound to that window
-                taskWindow = new TaskWindow(taskAssistant);
+                // Create TaskWindow first (no constructor params)
+                taskWindow = new TaskWindow();
+
+                // Assign the existing taskAssistant to the window
+                taskWindow.SetAssistant(taskAssistant);
+
+                // Subscribe to Closed event to clean up references
                 taskWindow.Closed += (_, __) =>
                 {
-                    taskAssistant.SetOutputCallback(null); // revert to chat output
+                    taskAssistant.SetOutputCallback(null); // revert output to chat or null
                     taskWindow = null;
                 };
+
                 taskWindow.Show();
             }
             else
@@ -227,5 +241,32 @@ namespace Chatbot
                 FontWeight = FontWeights.Normal
             });
         }
+
+        // For AsciiDisplay
+        public void AppendInlineToChat(Inline inline)
+        {
+            Chat.Inlines.Add(inline);
+        }
+
+        public void AppendColorfulMessage(string message)
+        {
+            string[] words = message.Split(' ');
+            var colors = new[] { Brushes.CadetBlue, Brushes.MediumVioletRed, Brushes.OrangeRed, Brushes.SlateBlue, Brushes.ForestGreen, Brushes.IndianRed };
+            int colorIndex = 0;
+
+            foreach (string word in words)
+            {
+                var run = new Run(word + " ")
+                {
+                    Foreground = colors[colorIndex % colors.Length],
+                    FontWeight = FontWeights.SemiBold
+                };
+                Chat.Inlines.Add(run);
+                colorIndex++;
+            }
+
+            Chat.Inlines.Add(new LineBreak());
+        }
+
     }
 }
