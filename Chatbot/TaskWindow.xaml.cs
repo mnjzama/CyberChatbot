@@ -49,7 +49,7 @@ namespace Chatbot
             string input = TaskInput.Text.Trim();
             if (!string.IsNullOrEmpty(input))
             {
-                AppendToTaskDisplay($"\nYou: {input}");
+                AppendToTaskDisplay($"\nYou: {input}\n");
                 taskAssistant.HandleInput(input);
                 TaskInput.Clear();
             }
@@ -57,7 +57,7 @@ namespace Chatbot
 
         private void AppendToTaskDisplay(string message)
         {
-            TaskDisplay.Text += $"{message}\n";
+            TaskDisplay.Text += $"{message}";
         }
 
         internal void AppendToChat(object message)
