@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using System.Windows;
 
 namespace Chatbot
 {
@@ -113,7 +114,8 @@ namespace Chatbot
                     case 7: // Exit the task assistant
                         Output("\n👋 Exiting Task Assistant. Returning to the chatbot...");
                         ExitRequested = true;
-                        taskWindow?.Close();
+                        activityLog.AddLog("👋 Task Assistant exited");
+                        mainWindow.AppendToChat("👋 Task Assistant exited. Returning to the chatbot.");
                         return;
                     default: // Invalid option
                         Output("⚠️ Please enter a number between 1 and 7.");
@@ -125,6 +127,7 @@ namespace Chatbot
                 Output("❌ Invalid input. Please enter a number from the menu.");
             }
         }
+
 
         // Handles sub-inputs based on the current state of the task assistant
         public void HandleSubInput(string userInput)
@@ -141,7 +144,7 @@ namespace Chatbot
             if (expectingDescription) // Handle description input
             {
                 tempDescription = userInput;
-                Output("⏰ Do you want to set a reminder? Enter date (dd/MM/yyyy) or press Enter to skip:");
+                Output("⏰ Do you want to set a reminder? Enter date (dd/MM/yyyy) or enter '1' to skip:");
                 expectingDescription = false;
                 expectingReminder = true;
                 return;
@@ -153,18 +156,30 @@ namespace Chatbot
 
                 if (!string.IsNullOrWhiteSpace(userInput))
                 {
-                    if (!DateTime.TryParseExact(userInput, "dd/MM/yyyy", null, System.Globalization.DateTimeStyles.None, out DateTime parsedDate))
+                    // If user inputs "1" or some other special skip code, treat it as no date
+                    if (userInput.Trim() == "1")
                     {
-                        Output("❌ Invalid format. Use dd/MM/yyyy or press Enter to skip:");
+                        reminderDate = null; // user chooses no date
+                    }
+                    else if (!DateTime.TryParseExact(userInput, "dd/MM/yyyy", null, System.Globalization.DateTimeStyles.None, out DateTime parsedDate))
+                    {
+                        Output("❌ Invalid format. Use dd/MM/yyyy or enter '1' to skip:");
                         return;
                     }
-                    if (parsedDate.Date < DateTime.Today)
+                    else if (parsedDate.Date < DateTime.Today)
                     {
-                        Output("⚠️ Reminder can't be set in the past. Try a future date:");
+                        Output("⚠️ Reminder can't be set in the past. Try a future date or enter '1' to skip:");
                         return;
                     }
-
-                    reminderDate = parsedDate;
+                    else
+                    {
+                        reminderDate = parsedDate;
+                    }
+                }
+                else
+                {
+                    Output("⚠️ Please enter a date in dd/MM/yyyy format or enter '1' to skip:");
+                    return;
                 }
 
                 if (updatingTask)

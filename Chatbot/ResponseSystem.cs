@@ -298,8 +298,8 @@ namespace Chatbot
                         mainWindow.taskWindow.Activate();
                     }
 
-                    taskAssistantMode = true;
-                    taskAssistant.Start();
+                    /*taskAssistantMode = true;
+                    taskAssistant.Start();*/
                     return;
                 }
 
