@@ -1,0 +1,36 @@
+name: Build and Syntax Check
+
+# When the workflow runs
+on:
+  push:
+    branches: ["main"] 
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  # Creates a virtual machine
+  build:
+    runs-on: windows-latest
+
+    steps:
+    # Checkout Repository
+    - name: Checkout Code
+      uses: actions/checkout@v4
+
+    # Set up .NET SDK
+    - name: Set up .NET SDK
+      uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: '9.0'
+
+    # Restore dependencies
+    - name: Restore Dependencies
+      run: dotnet restore Chatbot/Chatbot.sln
+
+    # Run Tests
+    - name: Run Unit Tests
+      run: dotnet test Chatbot/Chatbot.sln
+
+    # Build the Project
+    - name: Build Project
+      run: dotnet build Chatbot/Chatbot.sln --configuration release
