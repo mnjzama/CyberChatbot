@@ -8,13 +8,13 @@ C:\Users\Teacher\source\repos\VCWVL\prog6221-poe-ST10450036\Chatbot\obj\Debug\ne
 Chatbot
 none
 false
-TRACE;RELEASE;NET;NET9_0;NETCOREAPP
+TRACE;DEBUG;NET;NET9_0;NETCOREAPP
 C:\Users\Teacher\source\repos\VCWVL\prog6221-poe-ST10450036\Chatbot\App.xaml
 3-705580108
 
-22469860269
-400-847368676
+18-1207566925
+200-423684338
 MainWindow.xaml;QuizWindow.xaml;TaskWindow.xaml;
 
-True
+False
 

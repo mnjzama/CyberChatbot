@@ -14,6 +14,12 @@ namespace Chatbot
         public string ShortInputResponse => invalidResponses["short"];
         public string NoErrorResponse => ""; // empty string means no validation error
 
+        // Define a delegate type for validation messages
+        public delegate void ValidationResultHandler(string message);
+
+        // Declare an event based on the delegate
+        public event ValidationResultHandler? OnValidationResult;
+
         public InputValidation()
         {
             invalidResponses = new Dictionary<string, string>()
@@ -26,14 +32,21 @@ namespace Chatbot
         public string ValidateInput(string userInput)
         {
             if (string.IsNullOrWhiteSpace(userInput))
+            {
+                OnValidationResult?.Invoke(EmptyResponse);
                 return EmptyResponse;
+            }
 
             userInput = userInput.Trim();
 
             if (userInput.Length < 3)
+            {
+                OnValidationResult?.Invoke(ShortInputResponse);
                 return ShortInputResponse;
+            }
 
-            // For all other inputs, return empty string to allow normal response flow
+            // No validation errors
+            OnValidationResult?.Invoke(NoErrorResponse);
             return NoErrorResponse;
         }
     }

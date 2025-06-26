@@ -82,6 +82,15 @@ namespace Chatbot
             this.taskManager = taskManager;
             this.taskAssistant = assistant;
 
+            // Subscribe once to handle validation messages globally
+            inputValidation.OnValidationResult += (message) =>
+            {
+                if (!string.IsNullOrEmpty(message))
+                {
+                    mainWindow.AppendColorfulMessage(message);
+                }
+            };
+
             try
             {
 
@@ -271,18 +280,18 @@ namespace Chatbot
                 string sentiment = sentimentAnalyzer(userInput);
                 string keyword = FindKeyword(lowerInput);
 
-                // 1️⃣ Validate Input
+                // Validate Input (only check return to decide if continue)
                 string validationResult = inputValidation.ValidateInput(userInput);
                 if (!string.IsNullOrEmpty(validationResult))
                 {
-                    mainWindow.AppendColorfulMessage(validationResult);
+                    // Message already handled by event subscription — just stop here
                     return;
                 }
 
                 string userName = memoryManager.GetMemory("username") ?? "User";
                 string favoriteTopic = memoryManager.GetMemory("favoriteTopic") ?? "cybersecurity";
 
-                // 2️⃣ Task Assistant Trigger
+                // Task Assistant Trigger
                 if (taskKeywords.Any(k => lowerInput.Contains(k)))
                 {
                     mainWindow.AppendColorfulMessage("Got it! Opening the Task Assistant for you...");
@@ -297,13 +306,10 @@ namespace Chatbot
                     {
                         mainWindow.taskWindow.Activate();
                     }
-
-                    /*taskAssistantMode = true;
-                    taskAssistant.Start();*/
                     return;
                 }
 
-                // 3️⃣ Quiz Trigger
+                // Quiz Trigger
                 if (quizKeywords.Any(k => lowerInput.Contains(k)))
                 {
                     Application.Current.Dispatcher.Invoke(() =>
@@ -312,53 +318,39 @@ namespace Chatbot
                         quizWindow.Owner = Application.Current.MainWindow;
                         quizWindow.ShowDialog();
                     });
-
                     mainWindow.AppendColorfulMessage("🎯 Quiz finished! Let me know if you want to play again.");
                     return;
                 }
 
-                // 4️⃣ Task Assistant Active Mode
+                // Task Assistant Active Mode
                 if (taskAssistantMode)
                 {
                     taskAssistant.HandleInput(userInput);
                     if (taskAssistant.ExitRequested)
                         taskAssistantMode = false;
-
                     return;
                 }
 
-                // 5️⃣ Favorite Topic Recall
+                // Favorite Topic Recall
                 bool askedAboutFavorite = lowerInput.Contains("favorite topic") &&
                                           (lowerInput.Contains("what") || lowerInput.Contains("remember") ||
                                            lowerInput.Contains("tell me") || lowerInput.Contains("about") || lowerInput.Contains("do you"));
 
                 if (askedAboutFavorite)
                 {
-                    mainWindow.AppendColorfulMessage($"\n🧠 Of course I remember, {userName}! Your favorite topic is \"{favoriteTopic}\".");
-
-                    if (topicTips.TryGetValue(favoriteTopic, out var tips) && tips.Count > 0)
-                    {
-                        string tip = tips[random.Next(tips.Count)];
-                        mainWindow.AppendColorfulMessage($"\n💡 Here's a quick tip on {favoriteTopic}:\n{tip}");
-                    }
-                    else
-                    {
-                        mainWindow.AppendColorfulMessage($"\n🤔 I don’t have tips on \"{favoriteTopic}\" yet — but I’ll keep learning.");
-                    }
-
-                    // override the keyword to allow responses logic below to also engage
-                    keyword = favoriteTopic.ToLower();
+                    RespondWithFavoriteTopic(userName, favoriteTopic);
+                    // Override keyword to favorite topic (using flexible match)
+                    keyword = FindMatchingTopicKey(favoriteTopic) ?? favoriteTopic.ToLower();
                 }
 
-                // 6️⃣ Remember Favorite Topic
-                // 🔁 Detect intent to change favorite topic
+                // Remember Favorite Topic Update
                 if (lowerInput.Contains("like") || lowerInput.Contains("interested in") || lowerInput.Contains("my favorite topic is"))
                 {
                     foreach (var topic in topicTips.Keys)
                     {
                         if (lowerInput.Contains(topic.ToLower()))
                         {
-                            memoryManager.SetMemory("favoriteTopic", topic);    
+                            memoryManager.SetMemory("favoriteTopic", topic);
 
                             mainWindow.AppendColorfulMessage($"\n📌 Got it, {userName}! I've updated your favorite topic to \"{topic}\".");
 
@@ -379,39 +371,32 @@ namespace Chatbot
                 // Refresh favoriteTopic after possible update
                 favoriteTopic = memoryManager.GetMemory("favoriteTopic") ?? "cybersecurity";
 
-                // 7️⃣ Use favorite topic as fallback keyword if necessary
+                // Use favorite topic as fallback keyword if necessary (with flexible matching)
                 if (!responses.ContainsKey(keyword) && lowerInput.Contains(favoriteTopic.ToLower()))
                 {
-                    keyword = favoriteTopic.ToLower();
+                    keyword = FindMatchingTopicKey(favoriteTopic) ?? favoriteTopic.ToLower();
                 }
 
-                // 8️⃣ Response Lookup
-                if (responses.ContainsKey(keyword))
+                // Response Lookup with flexible matching
+                var matchedKeyword = FindMatchingTopicKey(keyword) ?? keyword;
+
+                if (responses.ContainsKey(matchedKeyword))
                 {
-                    string randomResponse = responses[keyword][random.Next(responses[keyword].Count)];
+                    string randomResponse = responses[matchedKeyword][random.Next(responses[matchedKeyword].Count)];
                     string finalResponse = AdjustToneWithSentiment(randomResponse, sentiment, userName);
 
-                    if (topicTips.TryGetValue(favoriteTopic, out var tips) && tips.Count > 0)
+                    var matchedTopicKey = FindMatchingTopicKey(favoriteTopic);
+                    if (matchedTopicKey != null && topicTips.TryGetValue(matchedTopicKey, out var tips) && tips.Count > 0)
                     {
                         string tip = tips[random.Next(tips.Count)];
-                        finalResponse += $"\n\n💡 Quick Tip on {favoriteTopic}:\n- {tip}";
+                        finalResponse += $"\n\n💡 Quick Tip on {matchedTopicKey}:\n- {tip}";
                     }
 
                     mainWindow.AppendColorfulMessage($"\n{finalResponse}");
                 }
                 else if (lowerInput.Contains(favoriteTopic.ToLower()))
                 {
-                    mainWindow.AppendColorfulMessage($"\n🔍 You mentioned \"{favoriteTopic}\"—here's something helpful:");
-
-                    if (topicTips.TryGetValue(favoriteTopic, out var tips) && tips.Count > 0)
-                    {
-                        string tip = tips[random.Next(tips.Count)];
-                        mainWindow.AppendColorfulMessage($"\n{tip}");
-                    }
-                    else
-                    {
-                        mainWindow.AppendColorfulMessage($"\n⚠️ I don’t have tips on \"{favoriteTopic}\" yet—but I’ll learn more soon!");
-                    }
+                    HandleUnknownInput(favoriteTopic);
                 }
                 else
                 {
@@ -424,7 +409,6 @@ namespace Chatbot
                 mainWindow.AppendToChat($"❌ Error processing the response: {ex.Message}");
             }
         }
-
 
 
         // Method to find the keyword in user input
@@ -483,6 +467,190 @@ namespace Chatbot
                 "neutral" => $"{userName}, thanks for sharing. Here’s some useful info for you:\n{response}",
                 _ => $"{userName}, {response}"
             };
+        }
+
+        // Method to handle task assistant trigger
+        private bool HandleTaskAssistantTrigger(string lowerInput)
+        {
+            if (taskKeywords.Any(k => lowerInput.Contains(k)))
+            {
+                mainWindow.AppendColorfulMessage("Got it! Opening the Task Assistant for you...");
+                if (mainWindow.taskWindow == null || !mainWindow.taskWindow.IsVisible)
+                {
+                    mainWindow.taskWindow = new TaskWindow();
+                    mainWindow.taskWindow.SetAssistant(mainWindow.taskAssistant);
+                    mainWindow.taskWindow.Show();
+                }
+                else
+                {
+                    mainWindow.taskWindow.Activate();
+                }
+                return true;
+            }
+            return false;
+        }
+
+        // Method to handle quiz trigger
+        private bool HandleQuizTrigger(string lowerInput)
+        {
+            if (quizKeywords.Any(k => lowerInput.Contains(k)))
+            {
+                Application.Current.Dispatcher.Invoke(() =>
+                {
+                    QuizWindow quizWindow = new QuizWindow(taskAssistant);
+                    quizWindow.Owner = Application.Current.MainWindow;
+                    quizWindow.ShowDialog();
+                });
+                mainWindow.AppendColorfulMessage("🎯 Quiz finished! Let me know if you want to play again.");
+                return true;
+            }
+            return false;
+        }
+
+        // Method to handle task assistant mode
+        private bool HandleTaskAssistantMode(string userInput)
+        {
+            if (taskAssistantMode)
+            {
+                taskAssistant.HandleInput(userInput);
+                if (taskAssistant.ExitRequested)
+                    taskAssistantMode = false;
+                return true;
+            }
+            return false;
+        }
+
+        // Method to check if the input is asking about the user's favorite topic
+        private bool IsFavoriteTopicRecall(string input)
+        {
+            return input.Contains("favorite topic") &&
+                   (input.Contains("what") || input.Contains("remember") || input.Contains("tell me") || input.Contains("about") || input.Contains("do you"));
+        }
+
+        // Method to respond with the user's favorite topic and provide a tip if available
+        private void RespondWithFavoriteTopic(string userName, string favoriteTopic)
+        {
+            mainWindow.AppendColorfulMessage($"\n🧠 Of course I remember, {userName}! Your favorite topic is \"{favoriteTopic}\".");
+
+            var matchedKey = FindMatchingTopicKey(favoriteTopic);
+            if (matchedKey != null && topicTips.TryGetValue(matchedKey, out var tips) && tips.Count > 0)
+            {
+                string tip = tips[random.Next(tips.Count)];
+                mainWindow.AppendColorfulMessage($"\n💡 Here's a quick tip on {matchedKey}:\n{tip}");
+            }
+            else
+            {
+                mainWindow.AppendColorfulMessage($"\n🤔 I don’t have tips on \"{favoriteTopic}\" yet — but I’ll keep learning.");
+            }
+        }
+
+        // Method to update the user's favorite topic based on their input
+        private void UpdateFavoriteTopic(string input, string userName)
+        {
+            if (input.Contains("like") || input.Contains("interested in") || input.Contains("my favorite topic is"))
+            {
+                foreach (var topic in topicTips.Keys)
+                {
+                    if (input.Contains(topic.ToLower()))
+                    {
+                        memoryManager.SetMemory("favoriteTopic", topic);
+                        mainWindow.AppendColorfulMessage($"\n📌 Got it, {userName}! I've updated your favorite topic to \"{topic}\".");
+
+                        if (topicTips[topic].Count > 0)
+                        {
+                            string tip = topicTips[topic][random.Next(topicTips[topic].Count)];
+                            mainWindow.AppendColorfulMessage($"\n💡 Here's something useful about {topic}:\n{tip}");
+                        }
+                        else
+                        {
+                            mainWindow.AppendColorfulMessage($"\nI’ll gather more info about \"{topic}\" as we go.");
+                        }
+                        break;
+                    }
+                }
+            }
+        }
+
+        // Method to handle "Tell me more" requests
+        private void HandleTellMeMore(string userName)
+        {
+            string lastKeyword = memoryManager.GetMemory("lastKeyword");
+            if (!string.IsNullOrWhiteSpace(lastKeyword) && responses.ContainsKey(lastKeyword))
+            {
+                var moreTips = responses[lastKeyword];
+                string extra = moreTips[random.Next(moreTips.Count)];
+                mainWindow.AppendColorfulMessage($"\n📚 Here's more about \"{lastKeyword}\", {userName}:\n{extra}");
+            }
+            else
+            {
+                mainWindow.AppendColorfulMessage("🤷 Sorry, I’m not sure what to tell you more about. Ask me a topic first!");
+            }
+        }
+
+        // Method to respond with a keyword and sentiment
+        private void RespondWithKeyword(string keyword, string sentiment, string userName, string favoriteTopic)
+        {
+            var matchedKey = FindMatchingTopicKey(keyword) ?? keyword;
+
+            if (responses.TryGetValue(matchedKey, out var responseList))
+            {
+                string response = responseList[random.Next(responseList.Count)];
+                string final = AdjustToneWithSentiment(response, sentiment, userName);
+
+                var matchedTopicKey = FindMatchingTopicKey(favoriteTopic);
+                if (matchedTopicKey != null && topicTips.TryGetValue(matchedTopicKey, out var tips) && tips.Count > 0)
+                {
+                    string tip = tips[random.Next(tips.Count)];
+                    final += $"\n\n💡 Quick Tip on {matchedTopicKey}:\n- {tip}";
+                }
+
+                mainWindow.AppendColorfulMessage($"\n{final}");
+            }
+            else
+            {
+                // fallback unknown input handler
+                HandleUnknownInput(favoriteTopic);
+            }
+        }
+
+        // Method to handle unknown input gracefully
+        private void HandleUnknownInput(string favoriteTopic)
+        {
+            var matchedKey = FindMatchingTopicKey(favoriteTopic);
+            if (matchedKey != null && topicTips.TryGetValue(matchedKey, out var tips) && tips.Count > 0)
+            {
+                string tip = tips[random.Next(tips.Count)];
+                mainWindow.AppendColorfulMessage($"\n🔍 You mentioned \"{matchedKey}\"—here's something useful:\n{tip}");
+            }
+            else
+            {
+                mainWindow.AppendColorfulMessage("\n🤔 I didn’t quite catch that. Could you rephrase or ask differently?");
+                ShowHint();
+            }
+        }
+
+        /// <summary>
+        /// Finds the first key in topicTips or responses dictionaries that contains or is contained by the input topic (case-insensitive).
+        /// This helps match singular/plural or partial forms like "password" and "passwords".
+        /// </summary>
+        private string? FindMatchingTopicKey(string topic)
+        {
+            if (string.IsNullOrWhiteSpace(topic)) return null;
+
+            topic = topic.ToLower();
+
+            // Try topicTips keys first
+            var matchedTopic = topicTips.Keys
+                .FirstOrDefault(key => key.ToLower().Contains(topic) || topic.Contains(key.ToLower()));
+
+            if (matchedTopic != null)
+                return matchedTopic;
+
+            // If not found, try responses keys as fallback
+            var matchedResponse = responses.Keys
+                .FirstOrDefault(key => key.ToLower().Contains(topic) || topic.Contains(key.ToLower()));
+
+            return matchedResponse;
         }
     }
 }
