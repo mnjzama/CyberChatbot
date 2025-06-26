@@ -13,11 +13,13 @@ namespace Chatbot
     {
         private readonly Action<Inline> appendToChat;
 
+        // Constructor that initializes the action to append text to the chat
         public UserInteraction(Action<Inline> appendToChat)
         {
             this.appendToChat = appendToChat;
         }
 
+        // Asks the user for their name and validates it
         public string AskUserName(string name)
         {
             if (string.IsNullOrWhiteSpace(name))
@@ -49,6 +51,7 @@ namespace Chatbot
             return input.All(char.IsLetter);
         }
 
+        // Displays a welcome message in the chat window
         public void DisplayWelcomeMessage(string userName)
         {
             try
@@ -79,12 +82,14 @@ namespace Chatbot
             }
         }
 
+        // Asks the user for their favorite cybersecurity topic
         public string AskFavoriteTopic(string userInput)
         {
             try
             {
                 string topic = userInput?.Trim();
 
+                // If the user didn't enter anything, default to "general cybersecurity"
                 if (string.IsNullOrWhiteSpace(topic))
                 {
                     AppendColoredLine("You didn't enter anything. I'll take that as 'general cybersecurity'!", Brushes.DarkOrange);
@@ -107,11 +112,13 @@ namespace Chatbot
             }
         }
 
+        // Displays an error message in red in the chat window
         private void DisplayError(string message)
         {
             AppendColoredLine($"[Error] {message}", Brushes.Red, FontWeights.Bold);
         }
 
+        // Appends a colored line to the chat
         private void AppendColoredLine(string message, Brush color, FontWeight? weight = null)
         {
             var run = new Run(message + "\n")

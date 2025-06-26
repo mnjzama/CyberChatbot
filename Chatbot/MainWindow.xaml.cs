@@ -25,7 +25,7 @@ namespace Chatbot
 
         private TaskManager taskManager;
         public TaskAssistant taskAssistant;
-        public TaskWindow taskWindow;          // ⬅️  new child window
+        public TaskWindow taskWindow;
 
         private string _userName;
         private string _favoriteTopic;
@@ -148,9 +148,6 @@ namespace Chatbot
                     AppendToChat("You are already in Task Assistant mode.");
                 }
             }
-
-
-
         }
 
         // ───────────────────────── Helper branches ────────────────────────────
@@ -267,6 +264,42 @@ namespace Chatbot
 
             Chat.Inlines.Add(new LineBreak());
         }
-
     }
 }
+
+/*
+ * References:
+ * BillWagner ([n.d]) Programming Concepts - C#. https://docs.microsoft.com/en-us/dotnet/csharp/programming-guide/. [Accessed 25 March 2025]
+ * BillWagner ([n.d]) Exception Handling - C#. https://docs.microsoft.com/en-us/dotnet/csharp/programming-guide/exceptions/exception-handling. [Accessed 25 March 2025]
+ * BillWagner ([n.d]) Programming Concepts - C#. https://docs.microsoft.com/en-us/dotnet/csharp/programming-guide/. [Accessed 25 March 2025]
+ * Dotnet-Bot ([n.d]) Console Class (System). https://docs.microsoft.com/en-us/dotnet/api/system.console. [Accessed 27 March 2025]
+ * Dotnet-Bot ([n.d]) Dictionary Class (System.Collections.Generic). https://docs.microsoft.com/en-us/dotnet/api/system.collections.generic.dictionary-2. [Accessed 25 March 2025]
+ * Dotnet-Bot ([n.d]) SoundPlayer Class (System.Media). https://docs.microsoft.com/en-us/dotnet/api/system.media.soundplayer. [Accessed 27 March 2025]
+ * Dotnet-Bot ([n.d]) String Class (System). https://docs.microsoft.com/en-us/dotnet/api/system.string. [Accessed 01 April 2025]
+ * Dotnet-Bot ([n.d]) Thread.Sleep method (System.Threading). https://docs.microsoft.com/en-us/dotnet/api/system.threading.thread.sleep. [Accessed 01 April 2025]
+ * Pkulikov ([n.d]) $ - string interpolation - format string output - C# reference. https://docs.microsoft.com/en-us/dotnet/csharp/language-reference/tokens/interpolated. [Accessed 01 April 2025]
+ * 
+ * Dotnet-Bot ([n.d]) Delegates - C#. https://docs.microsoft.com/en-us/dotnet/csharp/programming-guide/statements-expressions-operators/delegates. [Accessed 23 May 2025]
+ * Dotnet-Bot ([n.d]) Func delegate - C#. https://docs.microsoft.com/en-us/dotnet/api/system.func-2. [Accessed 23 May 2025]
+ * Dotnet-Bot ([n.d]) Action delegate - C#. https://docs.microsoft.com/en-us/dotnet/api/system.action-2. [Accessed 23 May 2025]
+ * Dotnet-Bot ([n.d]) Predicate delegate - C#. https://docs.microsoft.com/en-us/dotnet/api/system.predicate-1. [Accessed 23 May 2025]
+ * Dotnet-Bot ([n.d]) EventHandler delegate - C#. https://docs.microsoft.com/en-us/dotnet/api/system.eventhandler. [Accessed 23 May 2025]
+ * 
+ * More WPF references:
+ * Dotnet-Bot ([n.d]) WPF Overview. https://docs.microsoft.com/en-us/dotnet/desktop/wpf/overview/?view=netdesktop-6. [Accessed 23 June 2025]
+ * Dotnet-Bot ([n.d]) XAML Overview. https://docs.microsoft.com/en-us/dotnet/desktop/wpf/getting-started/xaml-overview/?view=netdesktop-6. [Accessed 24 June 2025]
+ * Dotnet-Bot ([n.d]) WPF Controls. https://docs.microsoft.com/en-us/dotnet/desktop/wpf/controls/?view=netdesktop-6. [Accessed 24 June 2025]
+ * Dotnet-Bot ([n.d]) WPF Layout. https://docs.microsoft.com/en-us/dotnet/desktop/wpf/controls/layout/?view=netdesktop-6. [Accessed 22 June 2025]
+ * Dotnet-Bot ([n.d]) WPF Data Binding. https://docs.microsoft.com/en-us/dotnet/desktop/wpf/data/?view=netdesktop-6. [Accessed 24 June 2025]
+ * Dotnet-Bot ([n.d]) WPF Styles and Templates. https://docs.microsoft.com/en-us/dotnet/desktop/wpf/styles/?view=netdesktop-6. [Accessed 24 June 2025]
+ * Dotnet-Bot ([n.d]) WPF Resources. https://docs.microsoft.com/en-us/dotnet/desktop/wpf/resources/?view=netdesktop-6. [Accessed 21 June 2025]
+ * Dotnet-Bot ([n.d]) Text Formatting in WPF. https://docs.microsoft.com/en-us/dotnet/desktop/wpf/advanced/text-formatting-overview/?view=netdesktop-6. [Accessed 24 June 2025]
+ * Dotnet-Bot ([n.d]) Inline Elements in WPF. https://docs.microsoft.com/en-us/dotnet/desktop/wpf/advanced/inline-elements-overview/?view=netdesktop-6. [Accessed 24 June 2025]
+ * Dotnet-Bot ([n.d]) TextBlock Control in WPF. https://docs.microsoft.com/en-us/dotnet/desktop/wpf/controls/textblock-overview/?view=netdesktop-6. [Accessed 24 June 2025]
+ * Dotnet-Bot ([n.d]) InlineUIContainer in WPF. https://docs.microsoft.com/en-us/dotnet/desktop/wpf/controls/inlineuicontainer-overview/?view=netdesktop-6. [Accessed 24 June 2025]
+ * Dotnet-Bot ([n.d]) Run Element in WPF. https://docs.microsoft.com/en-us/dotnet/desktop/wpf/controls/run-overview/?view=netdesktop-6. [Accessed 24 June 2025]
+ * Dotnet-Bot ([n.d]) WPF Animation Overview. https://docs.microsoft.com/en-us/dotnet/desktop/wpf/graphics-multimedia/animation-overview/?view=netdesktop-6. [Accessed 22 June 2025]
+ * Dotnet-Bot ([n.d]) Storyboard in WPF. https://docs.microsoft.com/en-us/dotnet/desktop/wpf/graphics-multimedia/storyboard-overview/?view=netdesktop-6. [Accessed 22 June 2025]
+ * Dotnet-Bot ([n.d]) Animation Classes in WPF. https://docs.microsoft.com/en-us/dotnet/desktop/wpf/graphics-multimedia/animation-classes-overview/?view=netdesktop-6. [Accessed 22 June 2025]
+ * Dotnet-Bot ([n.d]) Animation Timing in WPF. https://docs.microsoft.com/en-us/dotnet/desktop/wpf/graphics-multimedia/animation-timing-overview/?view=netdesktop-6. [Accessed 22 June 2025]
+*/

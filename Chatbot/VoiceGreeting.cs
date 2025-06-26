@@ -15,12 +15,14 @@ namespace Chatbot
         private readonly string audioFilePath;
         private readonly Action<Inline> appendToChat;
 
+        // Constructor that initializes the audio file path and the action to append text to the chat
         public VoiceGreeting(string path, Action<Inline> appendToChat)
         {
             audioFilePath = path;
             this.appendToChat = appendToChat;
         }
 
+        // Plays the greeting audio and displays a quote
         public void PlayGreeting()
         {
             string quote = "\t\t\tEncrypt everything, expose nothing. - Mandlenkosi Njabulo Zama";
@@ -46,6 +48,7 @@ namespace Chatbot
             appendToChat(new Run("\n"));
         }
 
+        // Appends colored text to the chat
         private void AppendColoredText(string text)
         {
             var colors = new Brush[]
@@ -61,6 +64,7 @@ namespace Chatbot
 
             string[] words = text.Split(' ');
 
+            // Add leading spacing/tabs
             for (int i = 0; i < words.Length; i++)
             {
                 var run = new Run(words[i] + (i == words.Length - 1 ? "" : " "))

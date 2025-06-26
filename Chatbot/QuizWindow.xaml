@@ -70,8 +70,8 @@
                 <TextBox x:Name="AnswerInput" Width="500" Height="50" Margin="0,0,10,0"
                          FontSize="12" Background="#FFFFFF" BorderBrush="#BDC3C7" BorderThickness="1"
                          Foreground="#2C3E50" Padding="5"/>
-                <Button x:Name="SubmitButton" Content="Submit" Width="80" Height="35" 
-                        FontWeight="Bold" Foreground="White" Background="#3498DB" 
+                <Button x:Name="SubmitButton" Content="Submit" Width="100" Height="50" 
+                        FontWeight="Bold" Foreground="White" Background="Crimson" 
                         BorderBrush="#2980B9" BorderThickness="1" Click="Submit_Click"/>
             </StackPanel>
 

@@ -32,6 +32,8 @@ namespace Chatbot
         private DateTime? reminderDate = null;
 
         private TaskWindow taskWindow;
+
+        // Constructor that initializes the task assistant with necessary components
         public TaskAssistant(TaskManager taskManager, MainWindow mainWindow, TaskWindow taskWindow)
         {
             this.taskManager = taskManager;
@@ -40,13 +42,14 @@ namespace Chatbot
             this.activityLog = new ActivityLog();
         }
 
-
+        // Initializes the task assistant and displays the main menu
         public void Start()
         {
             ExitRequested = false;
             ShowMainMenu();
         }
 
+        // Displays the main menu for the task assistant
         private void ShowMainMenu()
         {
             Output("\n🎯 [Task Assistant Menu]\n" +
@@ -62,6 +65,7 @@ namespace Chatbot
                    "📥 Enter your choice (1–7):");
         }
 
+        // Handles user input for the task assistant
         public void HandleInput(string userInput)
         {
             if (userInput.ToLower().Contains("show activity log") || userInput.ToLower().Contains("what have you done"))
@@ -70,6 +74,7 @@ namespace Chatbot
                 return;
             }
 
+            // If we are expecting a sub-input, handle it accordingly
             if (expectingTitle || expectingDescription || expectingReminder ||
                 expectingUpdateId || updatingTask || expectingCompleteId || expectingDeleteId)
             {
@@ -77,39 +82,40 @@ namespace Chatbot
                 return;
             }
 
+            // If input is not expecting a sub-input, process the main menu options
             if (int.TryParse(userInput, out int option))
             {
                 switch (option)
                 {
-                    case 1:
+                    case 1: // Add a new task
                         Output("\n📝 What is the task title?");
                         expectingTitle = true;
                         return;
-                    case 2:
+                    case 2: // View all tasks
                         Output("\n" + taskManager.GetFormattedTaskList());
                         ShowMainMenu();
                         return;
-                    case 3:
+                    case 3: // Mark task as completed
                         Output("\n✅ Enter the Task ID to mark as completed:");
                         expectingCompleteId = true;
                         return;
-                    case 4:
+                    case 4: // Delete a task
                         Output("\n🗑️ Enter the Task ID to delete:");
                         expectingDeleteId = true;
                         return;
-                    case 5:
+                    case 5: // Update a task
                         Output("\n✏️ Enter the Task ID to update:");
                         expectingUpdateId = true;
                         return;
-                    case 6:
+                    case 6: // View activity log
                         DisplayActivityLog();
                         return;
-                    case 7:
+                    case 7: // Exit the task assistant
                         Output("\n👋 Exiting Task Assistant. Returning to the chatbot...");
                         ExitRequested = true;
                         taskWindow?.Close();
                         return;
-                    default:
+                    default: // Invalid option
                         Output("⚠️ Please enter a number between 1 and 7.");
                         return;
                 }
@@ -120,9 +126,10 @@ namespace Chatbot
             }
         }
 
+        // Handles sub-inputs based on the current state of the task assistant
         public void HandleSubInput(string userInput)
         {
-            if (expectingTitle)
+            if (expectingTitle) // Handle title input 
             {
                 tempTitle = userInput;
                 Output("🗒️ Now enter a short description for the task:");
@@ -131,7 +138,7 @@ namespace Chatbot
                 return;
             }
 
-            if (expectingDescription)
+            if (expectingDescription) // Handle description input
             {
                 tempDescription = userInput;
                 Output("⏰ Do you want to set a reminder? Enter date (dd/MM/yyyy) or press Enter to skip:");
@@ -140,7 +147,7 @@ namespace Chatbot
                 return;
             }
 
-            if (expectingReminder)
+            if (expectingReminder) // Handle reminder input
             {
                 reminderDate = null;
 
@@ -174,7 +181,7 @@ namespace Chatbot
                 return;
             }
 
-            if (expectingCompleteId)
+            if (expectingCompleteId) // Handle complete task input
             {
                 if (int.TryParse(userInput, out int completeId))
                 {
@@ -192,7 +199,7 @@ namespace Chatbot
                 return;
             }
 
-            if (expectingDeleteId)
+            if (expectingDeleteId) // Handle delete task input
             {
                 if (int.TryParse(userInput, out int deleteId))
                 {
@@ -210,7 +217,7 @@ namespace Chatbot
                 return;
             }
 
-            if (expectingUpdateId)
+            if (expectingUpdateId) // Handle update task input
             {
                 if (int.TryParse(userInput, out int updateId))
                 {
@@ -242,6 +249,7 @@ namespace Chatbot
             Output("🤖 I didn’t understand that. Please use the menu.");
         }
 
+        // Handles adding a new task
         private void HandleAddTask()
         {
             taskManager.AddTask(tempTitle, tempDescription, reminderDate);
@@ -261,12 +269,16 @@ namespace Chatbot
             Output("✅ Task added successfully!\n");
         }
 
+        // Handles updating an existing task
         private void HandleUpdateTask()
         {
             bool success = taskManager.UpdateTask(taskIdToUpdate, tempTitle, tempDescription, reminderDate);
+            
+            // If the update was successful, reset the task ID to update
             if (success)
             {
                 string reminderInfo = "";
+                // Compose reminder info if set
                 if (reminderDate.HasValue)
                 {
                     int daysFromNow = (reminderDate.Value.Date - DateTime.Today).Days;
@@ -282,6 +294,7 @@ namespace Chatbot
             }
         }
 
+        // Handles marking a task as completed
         public void MarkTaskCompleted(int taskId)
         {
             if (taskManager.CompleteTask(taskId))
@@ -296,7 +309,7 @@ namespace Chatbot
             }
         }
 
-
+        // Displays the activity log of the task assistant
         private void DisplayActivityLog()
         {
             var logEntries = activityLog.GetLogEntries();
@@ -320,6 +333,7 @@ namespace Chatbot
             ShowMainMenu();
         }
 
+        // Resets the input flags and temporary variables
         private void ResetInputFlags()
         {
             tempTitle = null;
@@ -333,11 +347,13 @@ namespace Chatbot
             taskIdToUpdate = -1;
         }
 
+        // Sets a callback for output messages, allowing for custom handling of output
         public void SetOutputCallback(Action<string> callback)
         {
             outputCallback = callback;
         }
 
+        // Outputs a message to the main window or through a callback if set
         private void Output(string message)
         {
             if (outputCallback != null)
@@ -346,16 +362,19 @@ namespace Chatbot
                 mainWindow.AppendToChat(message);
         }
 
+        // Logs the start and completion of a quiz
         public void LogQuizStarted()
         {
             activityLog.AddLog("🎮 Quiz started");
         }
 
+        // Logs the completion of a quiz
         public void LogQuizCompleted()
         {
             activityLog.AddLog("🏆 Quiz completed");
         }
 
+        // Sets the TaskWindow instance for the task assistant
         public void SetTaskWindow(TaskWindow window)
         {
             this.taskWindow = window;

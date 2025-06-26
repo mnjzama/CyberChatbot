@@ -28,11 +28,13 @@ namespace Chatbot
                 Brushes.DeepPink
         };
 
+        // Constructor that initializes the action to append text to the chat
         public AsciiDisplay(Action<Inline> appendToChat)
         {
             this.appendToChat = appendToChat;
         }
 
+        // Method to display the ASCII art header
         public void ShowHeader()
         {
             try

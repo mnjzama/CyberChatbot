@@ -79,6 +79,16 @@ namespace Chatbot
                 new QuizQuestion { Question = "True or False: It's okay to share your work computer password with a trusted coworker.", CorrectAnswer = "False", Feedback = "Passwords should never be shared." },
                 new QuizQuestion { Question = "What is encryption?", Options = new[] { "A. Making files smaller", "B. Scrambling data so only authorized users can read it", "C. Deleting old data" }, CorrectAnswer = "B", Feedback = "Encryption protects data by making it unreadable to unauthorized users." },
                 new QuizQuestion { Question = "Which password is strongest?", Options = new[] { "A. Password123", "B. Welcome2024!", "C. gX@7!qZ%9" }, CorrectAnswer = "C", Feedback = "The strongest passwords are long and random." },
+                new QuizQuestion { Question = "What is 'social engineering' in cybersecurity?", Options = new[] { "A. Building social networks", "B. Manipulating people to give confidential info", "C. Engineering software updates" }, CorrectAnswer = "B", Feedback = "Social engineering tricks people into revealing sensitive information." },
+                new QuizQuestion { Question = "True or False: Using public USB charging stations is completely safe.", CorrectAnswer = "False", Feedback = "Public USB stations can be compromised to steal data or install malware." },
+                new QuizQuestion { Question = "Which of these is a strong sign of a secure website?", Options = new[] { "A. A padlock icon in the address bar", "B. A flashy homepage", "C. Many pop-ups" }, CorrectAnswer = "A", Feedback = "A padlock indicates the site uses encryption (HTTPS)." },
+                new QuizQuestion { Question = "What should you do if you receive an unexpected attachment in an email?", Options = new[] { "A. Open it immediately", "B. Verify the sender before opening", "C. Forward it to friends" }, CorrectAnswer = "B", Feedback = "Always verify unknown attachments to avoid malware." },
+                new QuizQuestion { Question = "True or False: Biometric authentication (like fingerprints) can be easily copied.", CorrectAnswer = "False", Feedback = "Biometric data is unique and harder to fake than passwords." },
+                new QuizQuestion { Question = "What does 'zero-day vulnerability' mean?", Options = new[] { "A. A software flaw unknown to the vendor", "B. A security update released on the same day", "C. A hacking tool" }, CorrectAnswer = "A", Feedback = "Zero-day vulnerabilities are unknown software flaws attackers can exploit." },
+                new QuizQuestion { Question = "Which practice helps protect your online accounts?", Options = new[] { "A. Using the same password everywhere", "B. Enabling two-factor authentication", "C. Writing passwords on paper" }, CorrectAnswer = "B", Feedback = "Two-factor authentication adds an important security layer." },
+                new QuizQuestion { Question = "True or False: Antivirus software should be your only defense against cyber attacks.", CorrectAnswer = "False", Feedback = "Layered security measures are best—antivirus alone is not enough." },
+                new QuizQuestion { Question = "What is a 'botnet'?", Options = new[] { "A. A network of infected computers controlled by attackers", "B. A cybersecurity team", "C. A firewall type" }, CorrectAnswer = "A", Feedback = "Botnets are networks of compromised devices used for attacks." },
+                new QuizQuestion { Question = "Why is public Wi-Fi risky for sensitive activities?", Options = new[] { "A. It’s slow", "B. Traffic can be intercepted easily", "C. It’s free" }, CorrectAnswer = "B", Feedback = "Public Wi-Fi often lacks encryption, risking data interception." },
                 new QuizQuestion { Question = "True or False: Software updates can fix security vulnerabilities.", CorrectAnswer = "True", Feedback = "Always update software to stay protected." }
             };
 
@@ -179,11 +189,13 @@ namespace Chatbot
             }
         }
 
+        // Handle the Submit button click
         private void Submit_Click(object sender, RoutedEventArgs e)
         {
             string answer = AnswerInput.Text.Trim();
             AnswerInput.Text = "";
 
+            // If no answer is provided, prompt the user
             if (currentQuestionIndex >= questions.Count)
             {
                 if (answer == "1")
@@ -241,6 +253,7 @@ namespace Chatbot
 
             var q = questions[currentQuestionIndex];
 
+            // Boolean to check if the answer is correct
             bool correct = q.Options != null
                 ? string.Equals(answer, q.CorrectAnswer, StringComparison.OrdinalIgnoreCase)
                 : string.Equals(answer, q.CorrectAnswer, StringComparison.OrdinalIgnoreCase);

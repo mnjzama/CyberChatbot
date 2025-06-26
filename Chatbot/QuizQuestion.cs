@@ -8,6 +8,7 @@ namespace Chatbot
 {
     public class QuizQuestion
     {
+        // Properties for a quiz question
         public string Question { get; set; }
         public string[] Options { get; set; } // Null for True/False
         public string CorrectAnswer { get; set; }

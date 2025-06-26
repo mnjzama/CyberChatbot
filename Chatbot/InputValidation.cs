@@ -8,48 +8,33 @@ namespace Chatbot
 {
     internal class InputValidation
     {
-        // Dictionary to store invalid inputs and responses
-        private Dictionary<string, string> invalidResponses;
+        private readonly Dictionary<string, string> invalidResponses;
+
+        public string EmptyResponse => invalidResponses["empty"];
+        public string ShortInputResponse => invalidResponses["short"];
+        public string NoErrorResponse => ""; // empty string means no validation error
 
         public InputValidation()
         {
-            try
-            {
-                // Initialize dictionary with invalid inputs and corresponding responses
-                invalidResponses = new Dictionary<string, string>()
-            {
-                { "empty", "You didn’t enter anything. Try typing a question." },
-                { "unknown", "I didn’t quite understand that. Could you rephrase your question?" }
-            };
-            }
-            catch (ArgumentException ex)
-            {
-                // Throw a more specific ArgumentException when dictionary initialization fails
-                throw new ArgumentException("Error initializing input validation: Invalid dictionary data.", ex);
-            }
+            invalidResponses = new Dictionary<string, string>()
+        {
+            { "empty", "You didn’t enter anything. Try typing a question." },
+            { "short", "Your message is a bit short. Could you please provide more details?" }
+        };
         }
 
-        // Validates the user input, returns appropriate response based on input type
         public string ValidateInput(string userInput)
         {
-            try
-            {
-                // Trim any excess spaces from the input
-                userInput = userInput.Trim();
+            if (string.IsNullOrWhiteSpace(userInput))
+                return EmptyResponse;
 
-                // If the input is empty, return the 'empty' response
-                if (string.IsNullOrWhiteSpace(userInput))
-                {
-                    return invalidResponses["empty"];
-                }
+            userInput = userInput.Trim();
 
-                // If the input is unrecognized, return the 'unknown' response
-                return invalidResponses["unknown"];
-            }
-            catch (ArgumentException ex)
-            {
-                return "An error occurred while validating the input."; // Default error message
-            }
+            if (userInput.Length < 3)
+                return ShortInputResponse;
+
+            // For all other inputs, return empty string to allow normal response flow
+            return NoErrorResponse;
         }
     }
 }

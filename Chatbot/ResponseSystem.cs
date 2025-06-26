@@ -23,8 +23,51 @@ namespace Chatbot
         private readonly TaskAssistant taskAssistant;
         private bool taskAssistantMode = false;
 
-        private List<string> taskKeywords = new() { "remind", "reminder", "task", "set up", "add task", "task assistant", "assistant" };
-        private List<string> quizKeywords = new() { "quiz", "game", "test my knowledge" };
+        private List<string> taskKeywords = new()
+        {
+            "remind",
+            "reminder",
+            "task",
+            "tasks",
+            "set up",
+            "add task",
+            "create task",
+            "new task",
+            "schedule",
+            "note to self",
+            "to-do",
+            "todo",
+            "task assistant",
+            "assistant",
+            "organize",
+            "remember to",
+            "help me manage",
+            "manage my tasks",
+            "plan my day",
+            "task list",
+            "keep track"
+        };
+
+        private List<string> quizKeywords = new()
+        {
+            "quiz",
+            "game",
+            "test my knowledge",
+            "start a quiz",
+            "cybersecurity quiz",
+            "ask me questions",
+            "i want to take a quiz",
+            "play a game",
+            "give me a test",
+            "let's do a quiz",
+            "challenge me",
+            "test me",
+            "ask me something",
+            "run quiz",
+            "start test",
+            "launch quiz"
+        };
+
 
         public TaskWindow TaskWindow { get; set; }
 
@@ -61,9 +104,11 @@ namespace Chatbot
                         "I exist to make cybersecurity simple and accessible for everyone."
                     }},
                     { "help", new List<string> {
-                        "Need help? Ask me about topics like password safety, phishing, safe browsing, or digital privacy.",
-                        "I'm your cybersecurity guide. Ask about scams, phishing, privacy, passwords, or safe browsing.",
-                        "Sure! I can provide guidance on cybersecurity topics. Try asking about phishing or safe browsing."
+                        "Need help? You can ask me about passwords, phishing, scams, digital privacy, VPNs, firewalls, encryption, and more.",
+                        "I'm here to guide you through cybersecurity topics — try asking about phishing, safe browsing, ransomware, or password security.",
+                        "Absolutely! I can help with anything from social engineering and malware to VPNs, MFA, and secure password habits.",
+                        "Ask me about protecting your data, recognizing phishing attempts, using VPNs, or securing your online accounts.",
+                        "Sure thing! Whether it’s about digital hygiene, two-factor authentication, or email scams — I’ve got you covered."
                     }},
                     { "password", new List<string> {
                         "Password Safety Tips:\n- Use at least 12 characters with a mix of letters, numbers, and symbols.\n- Avoid using common words or repeated patterns.\n- Change passwords regularly.",
@@ -143,9 +188,9 @@ namespace Chatbot
                         "Helping you stay safe online is my primary goal."
                     }},
                     { "help", new List<string> {
-                        "Ask me anything about passwords, phishing, privacy, or safe browsing.",
-                        "I'm here to guide you through any cybersecurity concern.",
-                        "Let me assist you in navigating the world of online security."
+                        "Ask me anything about passwords, phishing, VPNs, malware, or online safety.",
+                        "I can guide you through cybersecurity basics like encryption, safe browsing, and digital privacy.",
+                        "Need a hand? I’m here to help you stay secure — from scams to secure networks."
                     }},
                     { "password", new List<string> {
                         "Use long, complex passwords with a mix of characters.",
@@ -222,32 +267,43 @@ namespace Chatbot
         {
             try
             {
-                string lowerInput = userInput.ToLower();
+                string lowerInput = userInput.ToLower().Trim();
                 string sentiment = sentimentAnalyzer(userInput);
                 string keyword = FindKeyword(lowerInput);
 
+                // 1️⃣ Validate Input
+                string validationResult = inputValidation.ValidateInput(userInput);
+                if (!string.IsNullOrEmpty(validationResult))
+                {
+                    mainWindow.AppendColorfulMessage(validationResult);
+                    return;
+                }
+
+                string userName = memoryManager.GetMemory("username") ?? "User";
+                string favoriteTopic = memoryManager.GetMemory("favoriteTopic") ?? "cybersecurity";
+
+                // 2️⃣ Task Assistant Trigger
                 if (taskKeywords.Any(k => lowerInput.Contains(k)))
                 {
                     mainWindow.AppendColorfulMessage("Got it! Opening the Task Assistant for you...");
 
                     if (mainWindow.taskWindow == null || !mainWindow.taskWindow.IsVisible)
                     {
-                        // Create TaskWindow first
                         mainWindow.taskWindow = new TaskWindow();
-
-                        // Assign the existing taskAssistant
                         mainWindow.taskWindow.SetAssistant(mainWindow.taskAssistant);
-
                         mainWindow.taskWindow.Show();
                     }
                     else
                     {
-                        mainWindow.taskWindow.Activate(); // bring it to front if already open
+                        mainWindow.taskWindow.Activate();
                     }
 
+                    taskAssistantMode = true;
+                    taskAssistant.Start();
                     return;
                 }
 
+                // 3️⃣ Quiz Trigger
                 if (quizKeywords.Any(k => lowerInput.Contains(k)))
                 {
                     Application.Current.Dispatcher.Invoke(() =>
@@ -257,116 +313,119 @@ namespace Chatbot
                         quizWindow.ShowDialog();
                     });
 
-                    mainWindow.AppendColorfulMessage("Quiz finished! Let me know if you want to play again.");
+                    mainWindow.AppendColorfulMessage("🎯 Quiz finished! Let me know if you want to play again.");
                     return;
                 }
 
-                // 1️⃣ Check if we are in Task Assistant Mode
+                // 4️⃣ Task Assistant Active Mode
                 if (taskAssistantMode)
                 {
                     taskAssistant.HandleInput(userInput);
                     if (taskAssistant.ExitRequested)
-                    {
                         taskAssistantMode = false;
-                    }
-                    return;
-                }
 
-                // 2️⃣ Validate Input
-                string validationResult = inputValidation.ValidateInput(userInput);
-                if (validationResult != "I didn’t quite understand that. Could you rephrase your question?")
-                {
-                    mainWindow.AppendColorfulMessage(validationResult);
-                    return;
-                }
-
-                // 3️⃣ Lowercase Input and Basic Variables
-                //string lowerInput = userInput.ToLower();
-                string userName = memoryManager.GetMemory("username") ?? "User";
-                string favoriteTopic = memoryManager.GetMemory("favoriteTopic") ?? "cybersecurity";
-                //string keyword = FindKeyword(lowerInput);
-                //string sentiment = sentimentAnalyzer(userInput);
-
-                // 4️⃣ Check if user typed "tasks" to enter Task Assistant
-                if (lowerInput.Contains("tasks"))
-                {
-                    taskAssistantMode = true;
-                    taskAssistant.Start();
                     return;
                 }
 
                 // 5️⃣ Favorite Topic Recall
-                if (lowerInput.Contains("favorite topic") &&
-                    (lowerInput.Contains("what") || lowerInput.Contains("remember") || lowerInput.Contains("do you")))
-                {
-                    mainWindow.AppendColorfulMessage($"\nOf course I remember, {userName}! You said your favorite topic is {favoriteTopic}.");
+                bool askedAboutFavorite = lowerInput.Contains("favorite topic") &&
+                                          (lowerInput.Contains("what") || lowerInput.Contains("remember") ||
+                                           lowerInput.Contains("tell me") || lowerInput.Contains("about") || lowerInput.Contains("do you"));
 
-                    if (topicTips.ContainsKey(favoriteTopic))
+                if (askedAboutFavorite)
+                {
+                    mainWindow.AppendColorfulMessage($"\n🧠 Of course I remember, {userName}! Your favorite topic is \"{favoriteTopic}\".");
+
+                    if (topicTips.TryGetValue(favoriteTopic, out var tips) && tips.Count > 0)
                     {
-                        string randomTip = topicTips[favoriteTopic][random.Next(topicTips[favoriteTopic].Count)];
-                        mainWindow.AppendColorfulMessage($"\nHere's something interesting about {favoriteTopic}:\n{randomTip}");
+                        string tip = tips[random.Next(tips.Count)];
+                        mainWindow.AppendColorfulMessage($"\n💡 Here's a quick tip on {favoriteTopic}:\n{tip}");
                     }
                     else
                     {
-                        mainWindow.AppendColorfulMessage($"\nI don’t have specific tips on {favoriteTopic} yet, but I’ll try to learn more!");
+                        mainWindow.AppendColorfulMessage($"\n🤔 I don’t have tips on \"{favoriteTopic}\" yet — but I’ll keep learning.");
                     }
 
-                    return;
+                    // override the keyword to allow responses logic below to also engage
+                    keyword = favoriteTopic.ToLower();
                 }
 
                 // 6️⃣ Remember Favorite Topic
-                foreach (var topic in topicTips.Keys)
+                // 🔁 Detect intent to change favorite topic
+                if (lowerInput.Contains("like") || lowerInput.Contains("interested in") || lowerInput.Contains("my favorite topic is"))
                 {
-                    if (lowerInput.Contains(topic.ToLower()))
+                    foreach (var topic in topicTips.Keys)
                     {
-                        memoryManager.SetMemory("favoriteTopic", topic);
-                        mainWindow.AppendColorfulMessage($"\nThanks for mentioning {topic}, {userName}! Here's what I have about {topic}:");
-                        break;
+                        if (lowerInput.Contains(topic.ToLower()))
+                        {
+                            memoryManager.SetMemory("favoriteTopic", topic);    
+
+                            mainWindow.AppendColorfulMessage($"\n📌 Got it, {userName}! I've updated your favorite topic to \"{topic}\".");
+
+                            if (topicTips[topic].Count > 0)
+                            {
+                                string tip = topicTips[topic][random.Next(topicTips[topic].Count)];
+                                mainWindow.AppendColorfulMessage($"\n💡 Here's something useful about {topic}:\n{tip}");
+                            }
+                            else
+                            {
+                                mainWindow.AppendColorfulMessage($"\nI’ll gather more info about \"{topic}\" as we go.");
+                            }
+                            break;
+                        }
                     }
                 }
 
+                // Refresh favoriteTopic after possible update
                 favoriteTopic = memoryManager.GetMemory("favoriteTopic") ?? "cybersecurity";
 
-                // 7️⃣ Main Keyword Response Logic
+                // 7️⃣ Use favorite topic as fallback keyword if necessary
+                if (!responses.ContainsKey(keyword) && lowerInput.Contains(favoriteTopic.ToLower()))
+                {
+                    keyword = favoriteTopic.ToLower();
+                }
+
+                // 8️⃣ Response Lookup
                 if (responses.ContainsKey(keyword))
                 {
                     string randomResponse = responses[keyword][random.Next(responses[keyword].Count)];
                     string finalResponse = AdjustToneWithSentiment(randomResponse, sentiment, userName);
 
-                    // Add a tip about the favorite topic
-                    if (topicTips.ContainsKey(favoriteTopic))
+                    if (topicTips.TryGetValue(favoriteTopic, out var tips) && tips.Count > 0)
                     {
-                        string randomTip = topicTips[favoriteTopic][random.Next(topicTips[favoriteTopic].Count)];
-                        finalResponse += $"\n\nHere's some quick insight:\n- {randomTip}";
+                        string tip = tips[random.Next(tips.Count)];
+                        finalResponse += $"\n\n💡 Quick Tip on {favoriteTopic}:\n- {tip}";
                     }
 
-                    mainWindow.AppendToChat($"\n{finalResponse}");
+                    mainWindow.AppendColorfulMessage($"\n{finalResponse}");
                 }
-                else if (!responses.ContainsKey(keyword) && lowerInput.Contains(favoriteTopic.ToLower()))
+                else if (lowerInput.Contains(favoriteTopic.ToLower()))
                 {
-                    mainWindow.AppendColorfulMessage($"\nYou mentioned your favorite topic: {favoriteTopic}. Here's a helpful tip:");
+                    mainWindow.AppendColorfulMessage($"\n🔍 You mentioned \"{favoriteTopic}\"—here's something helpful:");
 
-                    if (topicTips.ContainsKey(favoriteTopic))
+                    if (topicTips.TryGetValue(favoriteTopic, out var tips) && tips.Count > 0)
                     {
-                        string randomTip = topicTips[favoriteTopic][random.Next(topicTips[favoriteTopic].Count)];
-                        mainWindow.AppendColorfulMessage($"\n{randomTip}");
+                        string tip = tips[random.Next(tips.Count)];
+                        mainWindow.AppendColorfulMessage($"\n{tip}");
                     }
                     else
                     {
-                        mainWindow.AppendColorfulMessage($"\nI’m glad you're interested in {favoriteTopic}, but I don’t have tips on that yet.");
+                        mainWindow.AppendColorfulMessage($"\n⚠️ I don’t have tips on \"{favoriteTopic}\" yet—but I’ll learn more soon!");
                     }
                 }
                 else
                 {
-                    mainWindow.AppendColorfulMessage("\nI didn’t quite understand that. Could you rephrase your question?");
+                    mainWindow.AppendColorfulMessage("\n🤔 I didn’t quite catch that. Could you rephrase or ask differently?");
                     ShowHint();
                 }
             }
             catch (Exception ex)
             {
-                mainWindow.AppendToChat($"Error processing the response: {ex.Message}");
+                mainWindow.AppendToChat($"❌ Error processing the response: {ex.Message}");
             }
         }
+
+
 
         // Method to find the keyword in user input
         private string FindKeyword(string input)
@@ -383,31 +442,31 @@ namespace Chatbot
         // Method to show hints for user input
         private void ShowHint()
         {
-            mainWindow.AppendToChat(
+            mainWindow.AppendColorfulMessage(
                 "\n🧠 Here are some topics you can ask me about:\n\n" +
 
                 "💬 General:\n" +
-                "👋  **hello**          – Greet me.\n" +
-                "😊  **how are you**    – Check how I'm doing.\n" +
-                "🎯  **purpose**        – Learn my purpose.\n" +
-                "🆘  **help**           – Get general assistance.\n" +
-                "📋  **tasks**          – See task assistant features.\n\n" +
+                "👋  hello          – Greet me.\n" +
+                "😊  how are you    – Check how I'm doing.\n" +
+                "🎯  purpose        – Learn my purpose.\n" +
+                "🆘  help           – Get general assistance.\n" +
+                "📋  tasks          – See task assistant features.\n\n" +
 
                 "🔒 Security & Privacy:\n" +
-                "🔐  **password**       – Tips on strong passwords.\n" +
-                "🎣  **phishing**       – Avoid phishing scams.\n" +
-                "🕵️  **privacy**        – Protect your personal info.\n" +
-                "🌐  **safe browsing**  – Browse safely online.\n" +
-                "🚫  **scam**           – Identify online scams.\n" +
-                "🛡️  **cybersecurity**  – General cybersecurity advice.\n" +
-                "🧩  **quiz**           – Take a fun cybersecurity quiz!\n\n" +
+                "🔐  password       – Tips on strong passwords.\n" +
+                "🎣  phishing       – Avoid phishing scams.\n" +
+                "🕵️  privacy        – Protect your personal info.\n" +
+                "🌐  safe browsing  – Browse safely online.\n" +
+                "🚫  scam           – Identify online scams.\n" +
+                "🛡️  cybersecurity  – General cybersecurity advice.\n" +
+                "🧩  quiz           – Take a fun cybersecurity quiz!\n\n" +
 
                 "🛠️ Advanced Topics:\n" +
-                "🛡️  **firewall**       – Learn about firewalls.\n" +
-                "📶  **vpn**            – Understand VPN benefits.\n" +
-                "🦠  **malware**        – Know about malware threats.\n" +
-                "🔑  **mfa**            – Multi-factor authentication.\n" +
-                "🔏  **encryption**     – Protect data with encryption.\n"
+                "🛡️  firewall       – Learn about firewalls.\n" +
+                "📶  vpn            – Understand VPN benefits.\n" +
+                "🦠  malware        – Know about malware threats.\n" +
+                "🔑  mfa            – Multi-factor authentication.\n" +
+                "🔏  encryption     – Protect data with encryption.\n"
             );
         }
 
@@ -417,11 +476,11 @@ namespace Chatbot
         {
             return sentiment switch
             {
-                "worried" => $"{userName}, it's totally understandable to feel that way. Here's something that might help:\n{response}",
-                "frustrated" => $"{userName}, I know cybersecurity can be tricky, but I'm here to guide you step-by-step:\n{response}",
-                "curious" => $"Awesome curiosity, {userName}! Let's dive into it:\n{response}",
-                "happy" => $"I'm glad to hear that, {userName}! Here's some info to keep that good vibe going:\n{response}",
-                "neutral" => $"{userName}, thanks for sharing. Here's some info you might find useful:\n{response}",
+                "worried" => $"{userName}, it’s completely okay to feel worried. Here’s something that might ease your concerns:\n{response}",
+                "frustrated" => $"{userName}, I understand cybersecurity can be challenging, but I’m here to guide you every step of the way:\n{response}",
+                "curious" => $"Great question, {userName}! Let’s explore that together:\n{response}",
+                "happy" => $"I’m happy to hear that, {userName}! Here’s some info to keep the positive momentum going:\n{response}",
+                "neutral" => $"{userName}, thanks for sharing. Here’s some useful info for you:\n{response}",
                 _ => $"{userName}, {response}"
             };
         }
