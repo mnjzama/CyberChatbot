@@ -103,14 +103,16 @@ git clone [https://github.com/VCWVL/prog6221-poe-ST10450036.git](https://github.
 
 ---
 
-## 📷 Video Demonstration
+# 🎥 Demonstration Videos
 
-📺 Watch the full application walkthrough on YouTube:
-🔗 [https://youtu.be/G8KdgL9lZRA](https://youtu.be/G8KdgL9lZRA)
+## Part 1
+- Video Demonstration: [https://youtu.be/MiDZB6ZcMaw](https://youtu.be/MiDZB6ZcMaw)
 
-* Student face and voice included
-* Shows full feature set from Part 3
-* Includes code overview, chatbot use, quiz, and task assistant
+## Part 2
+- Video Demonstration: [https://youtu.be/2vYEh0IAYwE](https://youtu.be/2vYEh0IAYwE)
+
+## Final Demonstration
+- Video Demonstration: [https://youtu.be/G8KdgL9lZRA](https://youtu.be/G8KdgL9lZRA)
 
 ---
 
